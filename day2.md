@@ -43,9 +43,11 @@ Lab sign-in details (they exist only inside the lab VM):
 
 **Goal:** bring the server back up and take today's snapshot before you change anything.
 
-> **Missed Day 1, or your VM is broken?** Your trainer has a ready-made VM in the state the end of Day 1 leaves it in: `gitlab-lab-hari2.zip`.
+**Waiting time:** 10–15 minutes while GitLab starts.
+
+> **Missed Day 1, or your VM is broken?** Your trainer has a ready-made VM in the state the end of Day 1 leaves it in: `gitlab-lab-hari2.ova`, on the same Google Drive link.
 > 1. In the VirtualBox Manager, right-click your old **gitlab-lab** (if you have one), then **Remove** > **Delete all files**. Two VMs with the same name, or the same address, cannot work side by side.
-> 2. Download `gitlab-lab-hari2.zip`, check it, extract it and import `gitlab-lab-hari2.ova` exactly as in Day 1, "Before the course" (same settings: 4 CPUs, 6144 MB, Adapter 2 = Host-only Adapter).
+> 2. Download `gitlab-lab-hari2.ova` (8.3 GB) and `SHA256SUMS.txt`, then check and import it exactly as in Day 1, "Before the course" (same settings: 4 CPUs, 6144 MB, Adapter 2 = Host-only Adapter).
 > 3. Carry on below with the snapshot. Everything from Day 1 is already there: the users, the project, merge requests `!1` and `!2`, tags `v1.0.0` and `v1.0.1`.
 
 ### Take the start-of-day snapshot
@@ -161,6 +163,8 @@ A merged change turns out to be wrong. You do not delete history; you add a new 
 ## Topic 2 — CI/CD fundamentals
 
 **Goal:** add a pipeline that tests and builds `sistem-aduan` on every change, and watch it run.
+
+**Waiting time:** about 1–2 minutes for each pipeline run. From here on you wait for one in almost every topic.
 
 **Open:** GitLab as `aminah`.
 
@@ -689,6 +693,8 @@ gitlab_rails['backup_keep_time'] = 604800
 
 **Goal:** restore the instance from the backup you just took, and confirm GitLab is healthy afterwards.
 
+**Waiting time:** about 20 minutes: the restore (about 6 minutes), the restart (2–3 minutes of `502`) and the health check (about 7 minutes).
+
 **Open:** your SSH session, and the browser as `aminah`.
 
 Restoring overwrites the current data with the backup. In this lab that is safe — the backup matches what is there now. You practise the exact steps so a real restore is routine.
@@ -740,6 +746,8 @@ Restoring overwrites the current data with the backup. In this lab that is safe 
 ## Topic 9 — Practical: a backup saves the day
 
 **Goal:** prove a backup works by deleting real data and bringing it back.
+
+**Waiting time:** about 12 minutes: the restore (about 6 minutes), `reconfigure` (about 2 minutes), then 2–3 minutes of `502` after the restart.
 
 **Open:** your SSH session; GitLab as `root` and as `aminah`.
 

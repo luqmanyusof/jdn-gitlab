@@ -38,6 +38,13 @@ Lab sign-in details (they exist only inside the lab VM):
 
 **Goal:** bring the server back up and take today's snapshot before you change anything.
 
+**Waiting time:** 10–15 minutes while GitLab starts.
+
+> **Missed Day 2, or your VM is broken?** Your trainer has a ready-made VM in the state the end of Day 2 leaves it in: `gitlab-lab-hari3.ova`, on the same Google Drive link.
+> 1. In the VirtualBox Manager, right-click your old **gitlab-lab**, then **Remove** > **Delete all files**.
+> 2. Download `gitlab-lab-hari3.ova` (about 8.5 GB) and `SHA256SUMS.txt`, then check and import it exactly as in Day 1, "Before the course" (same settings: 4 CPUs, 6144 MB, Adapter 2 = Host-only Adapter).
+> 3. Carry on below with the snapshot. Everything from Day 2 is already there: the pipeline, the runner `runner-lab-1`, staging and production, releases `v1.0.2` and `v1.1.0`, and the backup from Day 2.
+
 ### Take the start-of-day snapshot
 
 1. In the VirtualBox Manager, select the **gitlab-lab** VM. It must show `Powered Off`.
@@ -263,6 +270,8 @@ You pause a runner when you need to work on its server: it stops taking new jobs
 
 **Goal:** learn the short list of checks that tell you a GitLab server is healthy, and turn it into your weekly routine.
 
+**Waiting time:** about 12 minutes: the health check (about 7 minutes) and the backup (about 5 minutes).
+
 **Open:** your SSH session; GitLab as `root`.
 
 ### 3.1 — Services and logs
@@ -363,6 +372,8 @@ Job artifacts (the builds your pipelines keep) grow quietly. Check how long GitL
 
 **Goal:** use the checks from Topic 3 to find and fix five problems that really happen on GitLab servers.
 
+**Waiting time:** about 15 minutes: the fault 4 script runs 5–10 minutes (work on 4.5 meanwhile), and GitLab needs 2–5 minutes to come back after fault 3.
+
 **Open:** your SSH session; GitLab as `root`, and as `aminah` in a private browser window.
 
 The trainer's script breaks one thing at a time. It tells you only that something is broken: you find out what. Work through each fault: symptom → look → fix → confirm.
@@ -376,19 +387,26 @@ The trainer's script breaks one thing at a time. It tells you only that somethin
    sudo /opt/lab/fault.sh 1
    ```
 2. As `aminah`, open the project, then **Build** > **Pipelines** > **New pipeline** > **New pipeline**.
-3. The symptom: the `test` job stays `Pending` and never starts.
+3. The symptom: the pipeline stays `Pending`. Select the `test` job: `This job has not started yet` and `This job is in pending state and is waiting to be picked by a runner`.
 
-   ![test job stuck in pending](img/day3/04-01-job-pending.png)
+   ![test job page: This job has not started yet](img/day3/04-01-job-pending.png)
 4. Look: which program runs jobs? Check it:
    ```bash
    sudo gitlab-runner status
    ```
-   ⟪VERIFY fault1 output⟫
+   ```text
+   gitlab-runner: Service has stopped
+   ```
+   Both runners are inside this one program, so neither can take the job.
 5. Fix:
    ```bash
    sudo systemctl start gitlab-runner
+   sudo gitlab-runner status
    ```
-6. Confirm: the job starts within a minute and the pipeline passes.
+   ```text
+   gitlab-runner: Service is running
+   ```
+6. Confirm: refresh the job page. Within a minute the job starts by itself (you do not run it again), and a few minutes later the pipeline shows `Passed`.
 
 ### 4.2 — Fault 2
 
@@ -396,20 +414,34 @@ The trainer's script breaks one thing at a time. It tells you only that somethin
    ```bash
    sudo /opt/lab/fault.sh 2
    ```
-2. As `aminah`, open **Build** > **Pipelines**, open the pipeline of tag `v1.1.0`, and select **Run** (▶) on `deploy_production`... ⟪VERIFY fault2 flow⟫
-3. The symptom: the job fails. Open its log.
+2. As `aminah`, open **Build** > **Pipelines**. Open the pipeline whose ref is the tag `v1.1.0`, and select its `deploy_production` job. It shows `Passed` from Day 2.
+3. Deploy it again: in the upper-right corner, select **Retry** (the circular arrows).
+4. The symptom: after a minute the job shows `Failed` and `The deployment of this job to production did not succeed.` The end of the log:
+   ```text
+   Deploy versi 1.1.0 ke production: /srv/sistem-aduan/production/releases/1.1.0
+   rm: cannot remove '/srv/sistem-aduan/production/releases/1.1.0': Permission denied
+   ERROR: Job failed: exit status 1
+   ```
 
-   ![deploy_production job log with Permission denied](img/day3/04-02-deploy-permission-denied.png)
-4. Look: who owns the folder the job writes to?
+   ![deploy_production job log ending in Permission denied](img/day3/04-02-deploy-permission-denied.png)
+5. Look: the job runs as the user `gitlab-runner`. Who owns the folders it writes to?
    ```bash
    ls -ld /srv/sistem-aduan/production /srv/sistem-aduan/production/releases
    ```
-   ⟪VERIFY fault2 ls⟫
-5. Fix: give the folders back to the runner's user:
+   ```text
+   drwxr-xr-x 3 root root 4096 ... /srv/sistem-aduan/production
+   drwxr-xr-x 5 root root 4096 ... /srv/sistem-aduan/production/releases
+   ```
+   Owner `root`, and only the owner may write (`rwx` for the owner, `r-x` for everyone else).
+6. Fix: give the folders back to the runner's user, and check:
    ```bash
    sudo chown -R gitlab-runner:gitlab-runner /srv/sistem-aduan/production
+   ls -ld /srv/sistem-aduan/production /srv/sistem-aduan/production/releases
    ```
-6. Confirm: on the failed job, select **Retry**. It passes.
+   Both lines now show `gitlab-runner gitlab-runner`.
+7. Confirm: on the failed job, select **Retry** again. It shows `Passed`.
+
+> **After this fault, production runs `1.1.0` again** (on Day 2 you rolled it back to `1.0.2`). That is fine: Topic 5 deploys `1.2.0`.
 
 ### 4.3 — Fault 3
 
@@ -417,19 +449,28 @@ The trainer's script breaks one thing at a time. It tells you only that somethin
    ```bash
    sudo /opt/lab/fault.sh 3
    ```
-2. Refresh GitLab in the browser. The symptom: `502` ⟪VERIFY 502 text⟫.
+2. Refresh GitLab in the browser. The symptom: `HTTP 502: Waiting for GitLab to boot`. The page reloads by itself every 5 seconds, but it never comes back.
 
-   ![502 error page](img/day3/04-03-error-502.png)
+   ![HTTP 502: Waiting for GitLab to boot](img/day3/04-03-error-502.png)
+
+   > **You saw this page every morning while GitLab started.** Then it went away after a few minutes. If it stays for much longer, something is wrong.
 3. Look:
    ```bash
    sudo gitlab-ctl status
    ```
-   One line starts with `down:` ⟪VERIFY⟫.
+   Every line starts with `run:`, except one:
+   ```text
+   down: puma: 17s, normally up; run: log: (pid 821) 5499s
+   ```
+   Puma is the part of GitLab that answers web pages. Without it, nginx has nobody to pass your request to, so it answers `502`.
 4. Fix:
    ```bash
    sudo gitlab-ctl start puma
    ```
-5. Confirm: after a minute or two, GitLab loads again.
+   ```text
+   ok: run: puma: (pid 4435) 0s
+   ```
+5. Confirm: after 2–5 minutes the `502` page turns back into GitLab by itself.
 
 ### 4.4 — Fault 4
 
@@ -437,13 +478,17 @@ The trainer's script breaks one thing at a time. It tells you only that somethin
    ```bash
    sudo /opt/lab/fault.sh 4
    ```
-   > **This one takes about 5 minutes** and prints nothing until it is done. Leave it running.
-2. The symptom: `farid` reports he cannot sign in. ⟪VERIFY farid message⟫
-3. Look: as `root`, select **Admin** > **Users** and search for `farid`. He shows `Blocked`.
+   > **This one takes 5–10 minutes** and prints nothing until it is done. Leave it running, and read 4.5 while you wait.
+2. The symptom: `farid` reports he cannot sign in. When he tries, GitLab says `Your account has been blocked. Please contact your GitLab administrator if you think this is an error.`
+3. Look: as `root`, select **Admin** > **Users**. In the search box, type `farid` and press **Enter**. Under his name, `farid@jdn.lab` has a red `Blocked` label.
 
    ![farid shown as Blocked in the Admin users list](img/day3/04-04-user-blocked.png)
-4. Fix: select `farid`, then **Unblock** ⟪VERIFY unblock path⟫, and confirm.
-5. Confirm: `farid` no longer shows `Blocked`.
+4. Fix: on the right of `farid`'s row, select the menu icon (⋮), then **Unblock**. GitLab asks `Unblock user Farid?`: select **Unblock**.
+
+   > **Careful in this menu.** Below **Unblock** are **Delete user** and **Delete user and contributions**, in red. Those cannot be undone.
+5. Confirm: the `Blocked` label is gone.
+
+> **Why would a user be blocked?** Usually an administrator did it, for example when someone left the team. Find out why before you unblock. (Too many wrong passwords does not block a user: GitLab only locks the account for a few minutes.)
 
 ### 4.5 — Fault 5
 
@@ -455,14 +500,44 @@ The trainer's script breaks one thing at a time. It tells you only that somethin
    ```bash
    df -h /
    ```
-   ⟪VERIFY fault5 df⟫
-3. Look: find the folder that grew, one level at a time:
-   ```bash
-   sudo du -sh /var/opt/gitlab/*
+   ```text
+   Filesystem      Size  Used Avail Use% Mounted on
+   /dev/sda2        40G   35G  2.1G  95% /
    ```
-   ⟪VERIFY fault5 du⟫
-4. Fix: delete the large file you found ⟪VERIFY fix line⟫.
-5. Confirm: `df -h /` shows the free space back.
+   This morning it was about `44%`. A full disk stops the database, backups and uploads, so this is urgent even though nothing is broken yet.
+3. Look: find the folder that grew, one level at a time. Start in GitLab's data folder; `sort -h` puts the biggest last:
+   ```bash
+   sudo du -sh /var/opt/gitlab/* | sort -h | tail -4
+   ```
+   ```text
+   10M     /var/opt/gitlab/prometheus
+   131M    /var/opt/gitlab/gitaly
+   403M    /var/opt/gitlab/postgresql
+   20G     /var/opt/gitlab/gitlab-rails
+   ```
+   `gitlab-rails` was under 1 MB in Topic 3.2. Go one level down:
+   ```bash
+   sudo du -sh /var/opt/gitlab/gitlab-rails/* | sort -h | tail -4
+   ```
+   ```text
+   52K     /var/opt/gitlab/gitlab-rails/uploads
+   84K     /var/opt/gitlab/gitlab-rails/etc
+   840K    /var/opt/gitlab/gitlab-rails/shared
+   20G     /var/opt/gitlab/gitlab-rails/tmp-export
+   ```
+   And look inside:
+   ```bash
+   sudo ls -lh /var/opt/gitlab/gitlab-rails/tmp-export
+   ```
+   ```text
+   -rw-r--r-- 1 root root 19G Dec 13 22:52 export-cache.tar
+   ```
+4. Fix: delete that one file:
+   ```bash
+   sudo rm /var/opt/gitlab/gitlab-rails/tmp-export/export-cache.tar
+   ```
+   > **On a real server, never delete what you do not understand.** Here the trainer told you the file is junk. On your own server, first find out what made the file (a forgotten export, a log that never rotates) and fix that, or it fills the disk again.
+5. Confirm: `df -h /` shows the free space back (about `44%`).
 
 **Checkpoint ✅** All five faults are fixed: the runner is running, production deploys work, GitLab loads, `farid` is active, and the disk has its free space back.
 
@@ -471,6 +546,8 @@ The trainer's script breaks one thing at a time. It tells you only that somethin
 ## Topic 5 — Final exercise: a release, then a disaster
 
 **Goal:** release `v1.2.0` from start to finish on your own, then lose the project and recover it from the backup, and see what the backup could not save.
+
+**Waiting time:** about 35 minutes: eight pipeline runs (1–2 minutes each, for the release and again for the re-release), the disaster script (about 5 minutes), the restore (about 8 minutes) and the restart (about 5 minutes of `502`).
 
 **Open:** GitLab as `aminah`; your SSH session.
 
@@ -484,7 +561,7 @@ Users asked for a new complaint category, `Perkakasan` (hardware). Do the whole 
            <option value="perkakasan">Perkakasan</option>
    ```
 3. In `VERSION`, change the version to `1.2.0`.
-4. In `CHANGELOG.md`, add at the top:
+4. In `CHANGELOG.md`, add this line above the newest entry (the first line that starts with `## [`), with an empty line after it:
    ```markdown
    ## [1.2.0] - Kategori Perkakasan
    ```
@@ -502,7 +579,7 @@ Users asked for a new complaint category, `Perkakasan` (hardware). Do the whole 
    sudo /opt/lab/fault.sh disaster
    ```
    It takes about 5 minutes and prints nothing until it ends with `Disaster applied. Check the project in GitLab.`
-2. As `aminah`, refresh the project. GitLab shows `404: Page not found`. The project, its merge requests, tags and releases are gone.
+2. As `aminah`, refresh the project. GitLab shows `404: Page not found` and `Make sure the address is correct and the page has not moved.` The project, its merge requests, tags and releases are gone.
 
 ### 5.3 — Recover from the backup
 
@@ -515,7 +592,10 @@ Users asked for a new complaint category, `Perkakasan` (hardware). Do the whole 
    sudo gitlab-ctl reconfigure
    sudo gitlab-ctl restart
    ```
-2. When GitLab loads again, as `aminah`, open the project and select **Deploy** > **Releases**.
+   The restore asks `Do you want to continue (yes/no)?` twice: type `yes` each time. On the lab VM the restore took about 8 minutes and ended with `Restore task is done.`; `reconfigure` took about 2 minutes.
+
+   > **`timeout: run: postgresql` after the restart?** PostgreSQL did not stop in time, so it simply kept running. No harm: run `sudo gitlab-ctl status` and check that every line starts with `run:`.
+2. Wait about 5 minutes until GitLab loads again (`502` until then). As `aminah`, open the project and select **Deploy** > **Releases**. `v1.1.0` is at the top again.
 
    ![Releases list after the restore, without v1.2.0](img/day3/05-02-release-missing.png)
 
@@ -528,7 +608,7 @@ That gap is the RPO. Discuss in your group:
 - A nightly backup loses up to a day. Is that acceptable for your GitLab?
 - What else did you lose? (Production at port 8082 still runs `1.2.0`: the server's files were not part of the disaster, but GitLab no longer knows about that deploy.)
 
-To finish, re-create the release: repeat 5.1 steps 1–8. ⟪VERIFY re-create⟫
+To finish, re-create the release: repeat 5.1 steps 1–8. It goes faster the second time: on the lab VM the whole release took about 7 minutes. Look at the merge request number: it is `!12` again, because GitLab's counters came back from the backup too. **Deploy** > **Releases** lists `v1.2.0`, `v1.1.0` and `v1.0.2` again.
 
 **Checkpoint ✅** The project is back from the backup, you can say why `v1.2.0` was missing, and `v1.2.0` is released again.
 

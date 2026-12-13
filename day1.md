@@ -7,7 +7,9 @@
 
 **Goal:** have the lab server `gitlab-lab` in VirtualBox on your laptop, switched off and ready for Topic 1.
 
-**You need:** Windows 10 or 11, about 35 GB of free disk space (the zip, the extracted file and the imported VM), and the download link your trainer sent.
+**Waiting time:** the 8.3 GB download, then 5–15 minutes for the import. Do this at home.
+
+**You need:** Windows 10 or 11, about 30 GB of free disk space (the 8.3 GB download and the imported VM), and the Google Drive link your trainer sent.
 
 ### Install VirtualBox
 
@@ -26,14 +28,14 @@ Your laptop talks to the lab VM on a private network that only the two of them s
 
 ### Download and check the lab VM
 
-1. Download `gitlab-lab-19.4.zip` and `SHA256SUMS.txt` from the link your trainer sent. Put both in your `Downloads` folder.
+1. Open the Google Drive link your trainer sent. Download `gitlab-lab-19.4.ova` (8.3 GB) and `SHA256SUMS.txt`. Put both in your `Downloads` folder.
+   > **Google Drive says it cannot scan the file for viruses?** That is normal for a file this big. Select **Download anyway**.
 2. Open **PowerShell** and check the download is complete:
    ```powershell
    cd $HOME\Downloads
-   Get-FileHash .\gitlab-lab-19.4.zip -Algorithm SHA256
+   Get-FileHash .\gitlab-lab-19.4.ova -Algorithm SHA256
    ```
-   The long code under `Hash` must match the one in `SHA256SUMS.txt`. If it does not, the download is broken: download it again.
-3. In File Explorer, right-click `gitlab-lab-19.4.zip` and select **Extract All**, then **Extract**. You get `gitlab-lab-19.4.ova`.
+   It takes a minute or two. The long code under `Hash` must match the one next to `gitlab-lab-19.4.ova` in `SHA256SUMS.txt`. If it does not, the download is broken: download it again.
 
 ### Import the VM
 
@@ -50,7 +52,7 @@ Your laptop talks to the lab VM on a private network that only the two of them s
 2. Select the **Adapter 2** tab. It must show `Attached to: Host-only Adapter` and `Name: VirtualBox Host-Only Ethernet Adapter`. If the name is empty, choose it from the list.
 3. Select **OK**.
 
-> **Do not start the VM yet.** You take a snapshot first, in Topic 1. You can delete the zip now; keep the `.ova` until the course is over, in case you need to import again.
+> **Do not start the VM yet.** You take a snapshot first, in Topic 1. Keep the `.ova` until the course is over, in case you need to import again.
 
 **Checkpoint ✅** The VirtualBox Manager lists `gitlab-lab` as `Powered Off`, and the Network Manager shows `192.168.56.1/24`.
 
@@ -77,6 +79,8 @@ Lab sign-in details (they exist only inside the lab VM):
 ## Topic 1 — Environment setup
 
 **Goal:** start the lab server, sign in to GitLab in the browser and to Ubuntu over SSH (Secure Shell), and confirm which GitLab version you are running.
+
+**Waiting time:** 10–15 minutes while GitLab starts (error `502` is normal), plus about 3 minutes for the full version report. Read Topic 2 while you wait.
 
 **Open:** the VirtualBox Manager, a web browser and PowerShell.
 
@@ -299,6 +303,8 @@ The course flow, using one application, `sistem-aduan` (a complaint portal for a
 ## Topic 4 — Server configuration
 
 **Goal:** change a GitLab setting the safe way: back up the file, edit it, apply it, check it, and recover from a typing mistake.
+
+**Waiting time:** about 15 minutes in total: `reconfigure` takes about 5 minutes, and GitLab shows `502` for about 5 minutes after the restart.
 
 **Open:** your SSH session, and the browser signed in as `root`.
 
