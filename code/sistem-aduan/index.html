@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sistem Adaun – Unit Khidmat Pelanggan</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>Sistem Adaun – Unit Khidmat Pelanggan</h1>
+    <p class="subtitle">Jabatan Digital Negara (latihan)</p>
+  </header>
+
+  <main>
+    <form id="borang-aduan" novalidate>
+      <label for="nama">Nama</label>
+      <input type="text" id="nama" name="nama" required>
+
+      <label for="emel">E-mel</label>
+      <input type="email" id="emel" name="emel" required>
+
+      <label for="kategori">Kategori</label>
+      <select id="kategori" name="kategori" required>
+        <option value="">-- Pilih kategori --</option>
+        <option value="aplikasi">Aplikasi</option>
+        <option value="rangkaian">Rangkaian</option>
+        <option value="akaun">Akaun</option>
+      </select>
+
+      <label for="aduan">Aduan</label>
+      <textarea id="aduan" name="aduan" rows="5" required></textarea>
+
+      <button type="submit">Hantar aduan</button>
+      <p id="mesej" role="status"></p>
+    </form>
+  </main>
+
+  <footer>
+    Versi <span id="versi">-</span>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
