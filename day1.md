@@ -1,4 +1,4 @@
-# Day 1 — Administration & Release Workflow Basics
+# Day 1 — Administration & Release Workflow Basics (WELCOME JDN)
 
 > **Today you run GitLab as its administrator, and then as a release team:** you look inside the server, change its configuration safely, set up users and permissions, and ship the first two versions of `sistem-aduan` through merge requests and tags.
 > **Do this before the course:** install VirtualBox and import the lab VM (next section). The download is large, so do it at home or in the office, not on the morning of Day 1.
