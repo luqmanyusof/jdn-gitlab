@@ -79,7 +79,7 @@ A snapshot is a saved copy of the whole VM. If a lab goes wrong today, you go ba
 
 **Goal:** meet three problems every team hits, and fix each one in GitLab: a branch that has fallen behind `main`, two changes to the same line, and a merge you need to undo.
 
-**Open:** GitLab as `aminah`. Today `aminah` works alone: she makes each change on a branch and merges her own merge request (MR). On a real team a second person reviews, as on Day 1.
+**Open:** GitLab as `aminah` in your normal window. In 1.1 and 1.3 `aminah` works alone: she makes each change on a branch and merges her own merge request (MR). In 1.2, `farid` and `siti` each make one change in a private window, and `aminah` merges.
 
 > **Nobody can commit straight to `main`** (Day 1, Topic 7). So every change today goes on a new branch, with an MR, and the MR brings it into `main`. The steps below spell this out every time.
 
@@ -122,17 +122,20 @@ A snapshot is a saved copy of the whole VM. If a lab goes wrong today, you go ba
 20. Under **New branch**, replace the suggested name with `practice/other`.
 21. Make sure **Create a merge request for this change** is ticked, and select **Commit changes**.
 22. On the `New merge request` form, leave `Assignee` and `Reviewer` empty (they show `Unassigned`), then select **Create merge request**.
-23. On the MR page, select **Merge**. The page shows `Merged`. `main` now has the `app.js` change.
+23. On the MR page, select **Merge**. If the page still says GitLab is checking the MR, wait a few seconds, refresh the page (press **F5**), then select **Merge**. Do not go on until the page shows `Merged`: `main` now has the `app.js` change.
 
 **Back to the first MR**
 
-24. In the left sidebar, select **Code** > **Merge requests**. The `Open` tab lists one MR.
+24. In the left sidebar, select **Code** > **Merge requests**. The `Open` tab lists one MR, `Add comment to style.css`.
+
+    > **Two MRs listed, `Add comment to app.js` too?** It was not merged in step 23. Select it, select **Merge**, wait for `Merged`, then come back here. Without that merge, `main` has not moved, and the next step shows nothing.
+
 25. Select **Add comment to style.css**.
-26. Look above the **Merge** button. GitLab says `The source branch is 2 commits behind the target branch`: the `app.js` commit, plus the merge commit GitLab added when `aminah` merged `practice/other`.
+26. Find the `Ready to merge!` box. In the small text just above the **Merge** button, GitLab says `The source branch is 2 commits behind the target branch`: the `app.js` commit, plus the merge commit GitLab added when `aminah` merged `practice/other`.
 
     ![The MR showing its branch is behind main](img/day2/01-01-branch-behind.png)
 
-27. Select **Rebase source branch**.
+27. At the end of that same line, select the blue link **Rebase source branch**. It is a link, not a button.
 28. In the dialog, select **Rebase**. GitLab says `Scheduled a rebase of branch practice/behind`: it replays `aminah`'s commit on top of the newest `main`.
 29. Wait a few seconds, then refresh the page (press **F5**). The `commits behind` line is gone.
 30. Select **Merge**. If the button says **Set to auto-merge** instead, refresh the page again first.
@@ -141,67 +144,79 @@ A snapshot is a saved copy of the whole VM. If a lab goes wrong today, you go ba
 
 ### 1.2 — A merge conflict
 
-Two people changed the same line in two branches. GitLab merges the first one, but not the second: it cannot guess which version of the line the team wants.
+On a real team, two people change the same line in two different branches. GitLab merges the first one, but not the second: it cannot guess which version of the line the team wants. Here `farid` makes change A and `siti` makes change B, both starting from the same `main`. Then `aminah` merges them.
 
-**Change A: on the branch `practice/title-a`**
+> **One private window at a time.** All private windows of a browser share one sign-in. So `farid` closes his private window before `siti` opens hers. Your normal window stays signed in as `aminah` the whole time.
 
-1. In the left sidebar, select **Code** > **Repository**. The branch selector shows `main`.
-2. In the file list, select **index.html**.
-3. Select **Edit** > **Edit single file**.
-4. Find line 12:
+**Change A: `farid`, on the branch `practice/title-a`**
+
+1. Open a private window: in Chrome or Edge press **Ctrl+Shift+N**; in Firefox press **Ctrl+Shift+P**.
+2. In the private window, go to `http://192.168.56.10`.
+3. In **Username or primary email**, type `farid`. In **Password**, type `JDN@Lab26`. Select **Sign in**.
+4. Go to `http://192.168.56.10/jdn/aplikasi/sistem-aduan`. The branch selector shows `main`.
+5. In the file list, select **index.html**.
+6. Select **Edit** > **Edit single file**.
+7. Find line 12:
    ```html
    <p class="subtitle">Jabatan Digital Negara (latihan)</p>
    ```
-5. Select the text `(latihan)` on that line and replace it with `- Bahagian Aduan`, so the line reads:
+8. Select the text `(latihan)` on that line and replace it with `- Bahagian Aduan`, so the line reads:
    ```html
    <p class="subtitle">Jabatan Digital Negara - Bahagian Aduan</p>
    ```
-6. Select **Commit changes**.
-7. In **Commit message**, type `Change subtitle (A)`.
-8. Under **New branch**, replace the suggested name with `practice/title-a`.
-9. Make sure **Create a merge request for this change** is ticked, and select **Commit changes**.
-10. On the `New merge request` form, leave `Assignee` and `Reviewer` empty (they show `Unassigned`), then select **Create merge request**.
-11. The MR page now shows a **Merge** button. Do not select it yet: change B is made first, and A is merged in step 21.
+9. Select **Commit changes**.
+10. In **Commit message**, type `Change subtitle (A)`.
+11. Under **New branch**, replace the suggested name with `practice/title-a`.
+12. Make sure **Create a merge request for this change** is ticked, and select **Commit changes**. GitLab opens the `New merge request` form.
+13. Leave `Assignee` empty. Select the **Reviewer** dropdown (it shows `Unassigned`). In **Request review from**, type `aminah` and select **Aminah**. Select anywhere outside the list to close it.
+14. Select **Create merge request**. The MR page has no **Merge** button for `farid`: only a Maintainer can merge into `main` (Day 1).
+15. Close the private window. This signs `farid` out.
 
-**Change B: the same line, on the branch `practice/title-b`**
+**Change B: `siti`, the same line, on the branch `practice/title-b`**
 
-Now `aminah` plays a second person, who starts from `main` too. `main` still has the old line, because change A is not merged yet.
+`main` still has the old line, because change A is not merged yet.
 
-12. In the left sidebar, select **Code** > **Repository**. The branch selector shows `main`.
-13. Select **index.html**, then **Edit** > **Edit single file**.
-14. On line 12, replace `(latihan)` with `- Unit Pelanggan`, so the line reads:
+16. Open a new private window (**Ctrl+Shift+N**, or **Ctrl+Shift+P** in Firefox) and go to `http://192.168.56.10`.
+17. In **Username or primary email**, type `siti`. In **Password**, type `JDN@Lab26`. Select **Sign in**.
+18. Go to `http://192.168.56.10/jdn/aplikasi/sistem-aduan`. The branch selector shows `main`.
+19. Select **index.html**, then **Edit** > **Edit single file**.
+20. On line 12, replace `(latihan)` with `- Unit Pelanggan`, so the line reads:
     ```html
     <p class="subtitle">Jabatan Digital Negara - Unit Pelanggan</p>
     ```
-15. Select **Commit changes**.
-16. In **Commit message**, type `Change subtitle (B)`.
-17. Under **New branch**, replace the suggested name with `practice/title-b`.
-18. Make sure **Create a merge request for this change** is ticked, and select **Commit changes**.
-19. On the `New merge request` form, leave `Assignee` and `Reviewer` empty (they show `Unassigned`), then select **Create merge request**.
+21. Select **Commit changes**.
+22. In **Commit message**, type `Change subtitle (B)`.
+23. Under **New branch**, replace the suggested name with `practice/title-b`.
+24. Make sure **Create a merge request for this change** is ticked, and select **Commit changes**.
+25. On the `New merge request` form, leave `Assignee` empty. Select the **Reviewer** dropdown, type `aminah` in **Request review from**, and select **Aminah**. Select anywhere outside the list to close it.
+26. Select **Create merge request**.
+27. Close the private window. This signs `siti` out.
 
-**Merge A, then try B**
+**`aminah` merges A, then tries B**
 
-20. In the left sidebar, select **Code** > **Merge requests**.
-21. Select **Change subtitle (A)**, then **Merge**. The page shows `Merged`.
-22. In the left sidebar, select **Code** > **Merge requests** again.
-23. Select **Change subtitle (B)**. It shows `Merge blocked: 1 check failed`.
-24. Select the arrow next to that message to expand it. It says `Merge conflicts must be resolved.`
+28. Go back to your normal window, where `aminah` is signed in. In the left sidebar, select **Code** > **Merge requests**. The `Open` tab lists `Change subtitle (A)` and `Change subtitle (B)`.
+29. Select **Change subtitle (A)**, then **Merge**. Wait until the page shows `Merged`.
+30. In the left sidebar, select **Code** > **Merge requests** again.
+31. Select **Change subtitle (B)**. It shows `Merge blocked: 1 check failed`.
+32. Select the arrow next to that message to expand it. It says `Merge conflicts must be resolved.`
 
     ![The MR blocked by a merge conflict](img/day2/01-02-conflict-blocked.png)
 
 **Resolve the conflict**
 
-25. Select **Resolve conflicts**. The page takes a few seconds to load.
-26. The page shows line 12 from both branches:
-    - `our changes` is this branch, B: `Unit Pelanggan`.
-    - `their changes` is what is now on `main`, A: `Bahagian Aduan`.
-27. For this lab, keep B: select **Use ours**.
+On a real team, `siti` would usually resolve the conflict in her own MR. Here `aminah` does it, so nobody has to sign in again.
+
+33. Select **Resolve conflicts**. The page takes a few seconds to load.
+34. The page shows line 12 from both branches:
+    - `our changes` is this branch, B (`siti`): `Unit Pelanggan`.
+    - `their changes` is what is now on `main`, A (`farid`): `Bahagian Aduan`.
+35. For this lab, keep B: select **Use ours**.
 
     ![Choosing Use ours on the Resolve conflicts page](img/day2/01-03-resolve-conflicts.png)
 
-28. Select **Commit to source branch**. GitLab says `All merge conflicts were resolved. The merge request can now be merged.`
-29. Refresh the page (press **F5**).
-30. Select **Merge**.
+36. Select **Commit to source branch**. GitLab says `All merge conflicts were resolved. The merge request can now be merged.`
+37. Refresh the page (press **F5**).
+38. Select **Merge**.
 
 > **The button says `Set to auto-merge`?** Straight after a rebase or a conflict fix, GitLab is still checking the MR. Refresh the page and the button changes back to **Merge**.
 
@@ -226,7 +241,7 @@ A merged change turns out to be wrong. `aminah` does not delete history; she add
 
 > **Revert, do not rewrite.** A revert is a normal commit, so everyone's copy of `main` stays valid and the history still shows what happened.
 
-**Checkpoint ✅** **Code** > **Merge requests** > **Merged** lists `aminah`'s MRs, including `Add comment to style.css` (rebased), `Change subtitle (B)` (conflict resolved) and its `Revert` MR.
+**Checkpoint ✅** **Code** > **Merge requests** > **Merged** lists `Add comment to style.css` (rebased), `Change subtitle (A)` by `farid`, `Change subtitle (B)` by `siti` (conflict resolved) and its `Revert` MR.
 
 ---
 
