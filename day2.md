@@ -78,65 +78,127 @@ A snapshot is a saved copy of the whole VM. If a lab goes wrong today, you go ba
 
 **Open:** GitLab as `aminah`. Today `aminah` works alone: she makes each change on a branch and merges her own merge request (MR). On a real team a second person reviews, as on Day 1.
 
-Every change today starts the same way, because nobody can commit straight to `main`:
+> **Nobody can commit straight to `main`** (Day 1, Topic 7). So every change today goes on a new branch, with an MR, and the MR brings it into `main`. The steps below spell this out every time.
 
-1. Open the file, select **Edit** > **Edit single file**, make the change, and select **Commit changes**.
-2. In the dialog, type the **Commit message**, replace the suggested name under **New branch**, and keep **Create a merge request for this change** ticked. Select **Commit changes**.
-3. On the `New merge request` form, select **Create merge request**.
-
-The notes below call this "commit to a new branch with an MR".
+> **Copy and paste the code lines** rather than typing them: the editor adds closing tags and brackets as you type.
 
 ### 1.1 — A branch that has fallen behind `main`
 
 `aminah` is about to make a branch and leave it open. While it waits, another MR goes into `main`. Her branch has not seen that change, so anything tested on it was tested against old code.
 
-1. Open **style.css**. Add this as the first line:
+**First change: `style.css`, on the branch `practice/behind` (leave its MR open)**
+
+1. In the browser, open `http://192.168.56.10/jdn/aplikasi/sistem-aduan`. The file list shows `main` in the branch selector above the files.
+2. In the file list, select **style.css**.
+3. Select **Edit** > **Edit single file**. The editor opens.
+4. Click just before the first character of line 1 (`body {`). Press **Enter** to push it down one line, then press the **Up arrow** key to go to the new empty line 1.
+5. Paste this line:
    ```css
    /* Sistem Aduan styles */
    ```
-   Commit to a new branch `practice/behind` with an MR, message `Add comment to style.css`. **Do not merge it yet.**
-2. Now change `main` another way. Open **app.js** (from **Code** > **Repository**, on `main`). Add this as the first line:
-   ```javascript
-   // Sistem Aduan script
-   ```
-   Commit to a new branch `practice/other` with an MR, message `Add comment to app.js`. On that MR, select **Merge**.
-3. Open **Code** > **Merge requests** > `Add comment to style.css`. Above the **Merge** button GitLab says `The source branch is 2 commits behind the target branch`: the `app.js` commit, plus the merge commit GitLab added when you merged `practice/other`.
+6. Below the editor, select **Commit changes**. The commit dialog opens.
+7. In **Commit message**, type `Add comment to style.css`.
+8. Under **New branch**, replace the suggested name with `practice/behind`.
+9. Make sure **Create a merge request for this change** is ticked.
+10. Select **Commit changes**. GitLab opens the `New merge request` form.
+11. Select **Create merge request**. The MR page opens.
+12. Do not select **Merge** on this MR. Leave it open; you come back to it in step 25.
 
-   ![The MR showing its branch is behind main](img/day2/01-01-branch-behind.png)
+**Second change: `app.js`, on the branch `practice/other` (merge it straight away)**
 
-4. Select **Rebase source branch**, then **Rebase** in the dialog. GitLab replays `aminah`'s commit on top of the newest `main` and says `Scheduled a rebase of branch practice/behind`. Refresh the page: the "behind" line is gone.
-5. Select **Merge**.
+13. In the left sidebar, select **Code** > **Repository**. The branch selector shows `main`.
+14. In the file list, select **app.js**.
+15. Select **Edit** > **Edit single file**.
+16. Click just before the first character of line 1. Press **Enter**, then press the **Up arrow** key.
+17. Paste this line:
+    ```javascript
+    // Sistem Aduan script
+    ```
+18. Select **Commit changes**.
+19. In **Commit message**, type `Add comment to app.js`.
+20. Under **New branch**, replace the suggested name with `practice/other`.
+21. Make sure **Create a merge request for this change** is ticked, and select **Commit changes**.
+22. On the `New merge request` form, select **Create merge request**.
+23. On the MR page, select **Merge**. The page shows `Merged`. `main` now has the `app.js` change.
 
-> **Rebase or merge `main` in?** Both bring your branch up to date. Rebase keeps the history in a straight line and is safe on a branch only you use. Never rebase a branch other people are also working on.
+**Back to the first MR**
+
+24. In the left sidebar, select **Code** > **Merge requests**. The `Open` tab lists one MR.
+25. Select **Add comment to style.css**.
+26. Look above the **Merge** button. GitLab says `The source branch is 2 commits behind the target branch`: the `app.js` commit, plus the merge commit GitLab added when `aminah` merged `practice/other`.
+
+    ![The MR showing its branch is behind main](img/day2/01-01-branch-behind.png)
+
+27. Select **Rebase source branch**.
+28. In the dialog, select **Rebase**. GitLab says `Scheduled a rebase of branch practice/behind`: it replays `aminah`'s commit on top of the newest `main`.
+29. Wait a few seconds, then refresh the page (press **F5**). The `commits behind` line is gone.
+30. Select **Merge**. If the button says **Set to auto-merge** instead, refresh the page again first.
+
+> **Rebase or merge `main` in?** Both bring a branch up to date. Rebase keeps the history in a straight line and is safe on a branch only one person uses. Never rebase a branch other people are also working on.
 
 ### 1.2 — A merge conflict
 
-Two people changed the same line in two branches. GitLab merges the first one, but not the second: it cannot guess which version of the line you want.
+Two people changed the same line in two branches. GitLab merges the first one, but not the second: it cannot guess which version of the line the team wants.
 
-1. Open **index.html** on `main`. Find:
+**Change A: on the branch `practice/title-a`**
+
+1. In the left sidebar, select **Code** > **Repository**. The branch selector shows `main`.
+2. In the file list, select **index.html**.
+3. Select **Edit** > **Edit single file**.
+4. Find line 12:
    ```html
    <p class="subtitle">Jabatan Digital Negara (latihan)</p>
    ```
-   Change it to:
+5. Select the text `(latihan)` on that line and replace it with `- Bahagian Aduan`, so the line reads:
    ```html
    <p class="subtitle">Jabatan Digital Negara - Bahagian Aduan</p>
    ```
-   Commit to a new branch `practice/title-a` with an MR, message `Change subtitle (A)`.
-2. Now `aminah` plays a second person. Open **index.html** on `main` again (it still has the old line) and change the same line to:
-   ```html
-   <p class="subtitle">Jabatan Digital Negara - Unit Pelanggan</p>
-   ```
-   Commit to a new branch `practice/title-b` with an MR, message `Change subtitle (B)`.
-3. Open the MR `Change subtitle (A)` and select **Merge**.
-4. Open the MR `Change subtitle (B)`. It shows `Merge blocked: 1 check failed`. Expand it: `Merge conflicts must be resolved.`
+6. Select **Commit changes**.
+7. In **Commit message**, type `Change subtitle (A)`.
+8. Under **New branch**, replace the suggested name with `practice/title-a`.
+9. Make sure **Create a merge request for this change** is ticked, and select **Commit changes**.
+10. On the `New merge request` form, select **Create merge request**.
+11. Do not merge yet.
 
-   ![The MR blocked by a merge conflict](img/day2/01-02-conflict-blocked.png)
+**Change B: the same line, on the branch `practice/title-b`**
 
-5. Select **Resolve conflicts**. The page takes a few seconds to load. It shows the line from both branches: `our changes` is this branch (B), `their changes` is what is now on `main` (A). For this lab, select **Use ours** to keep `Unit Pelanggan`.
+Now `aminah` plays a second person, who starts from `main` too. `main` still has the old line, because change A is not merged yet.
 
-   ![Choosing Use ours on the Resolve conflicts page](img/day2/01-03-resolve-conflicts.png)
+12. In the left sidebar, select **Code** > **Repository**. The branch selector shows `main`.
+13. Select **index.html**, then **Edit** > **Edit single file**.
+14. On line 12, replace `(latihan)` with `- Unit Pelanggan`, so the line reads:
+    ```html
+    <p class="subtitle">Jabatan Digital Negara - Unit Pelanggan</p>
+    ```
+15. Select **Commit changes**.
+16. In **Commit message**, type `Change subtitle (B)`.
+17. Under **New branch**, replace the suggested name with `practice/title-b`.
+18. Make sure **Create a merge request for this change** is ticked, and select **Commit changes**.
+19. On the `New merge request` form, select **Create merge request**.
 
-6. Select **Commit to source branch**. GitLab says `All merge conflicts were resolved. The merge request can now be merged.` Refresh the page, then select **Merge**.
+**Merge A, then try B**
+
+20. In the left sidebar, select **Code** > **Merge requests**.
+21. Select **Change subtitle (A)**, then **Merge**. The page shows `Merged`.
+22. In the left sidebar, select **Code** > **Merge requests** again.
+23. Select **Change subtitle (B)**. It shows `Merge blocked: 1 check failed`.
+24. Select the arrow next to that message to expand it. It says `Merge conflicts must be resolved.`
+
+    ![The MR blocked by a merge conflict](img/day2/01-02-conflict-blocked.png)
+
+**Resolve the conflict**
+
+25. Select **Resolve conflicts**. The page takes a few seconds to load.
+26. The page shows line 12 from both branches:
+    - `our changes` is this branch, B: `Unit Pelanggan`.
+    - `their changes` is what is now on `main`, A: `Bahagian Aduan`.
+27. For this lab, keep B: select **Use ours**.
+
+    ![Choosing Use ours on the Resolve conflicts page](img/day2/01-03-resolve-conflicts.png)
+
+28. Select **Commit to source branch**. GitLab says `All merge conflicts were resolved. The merge request can now be merged.`
+29. Refresh the page (press **F5**).
+30. Select **Merge**.
 
 > **The button says `Set to auto-merge`?** Straight after a rebase or a conflict fix, GitLab is still checking the MR. Refresh the page and the button changes back to **Merge**.
 
@@ -146,13 +208,18 @@ Two people changed the same line in two branches. GitLab merges the first one, b
 
 A merged change turns out to be wrong. `aminah` does not delete history; she adds a new commit that does the opposite. GitLab writes that commit for her.
 
-1. Open **Code** > **Merge requests**, select the **Merged** tab, and open `Change subtitle (B)`.
-2. In the `Merged by` box, select **Revert**. The dialog shows **Revert in branch** `main` and `Start a new merge request with these changes` ticked. Select **Revert**.
+1. In the left sidebar, select **Code** > **Merge requests**.
+2. Select the **Merged** tab.
+3. Select **Change subtitle (B)**.
+4. Find the box that starts `Merged by`. In it, select **Revert**. A dialog opens.
+5. Check the dialog: **Revert in branch** shows `main`, and `Start a new merge request with these changes` is ticked. Leave both.
 
    ![The Revert dialog](img/day2/01-04-revert-dialog.png)
 
-3. GitLab opens a `New merge request` form titled `Revert "Merge branch 'practice/title-b' into 'main'"`. Select **Create merge request**, then **Merge**.
-4. Open **index.html** on `main`. The subtitle is back to `Bahagian Aduan`, the version from before MR B.
+6. Select **Revert**. GitLab opens a `New merge request` form titled `Revert "Merge branch 'practice/title-b' into 'main'"`.
+7. Select **Create merge request**.
+8. On the MR page, select **Merge**.
+9. In the left sidebar, select **Code** > **Repository**, then **index.html**. Line 12 is back to `Bahagian Aduan`, the version from before MR B.
 
 > **Revert, do not rewrite.** A revert is a normal commit, so everyone's copy of `main` stays valid and the history still shows what happened.
 
@@ -166,7 +233,7 @@ A merged change turns out to be wrong. `aminah` does not delete history; she add
 
 **Waiting time:** about 1–2 minutes for each pipeline run. From here on you wait for one in almost every topic.
 
-**Open:** GitLab as `aminah`.
+**Open:** GitLab as `aminah`, on the project `http://192.168.56.10/jdn/aplikasi/sistem-aduan`.
 
 Until now, every check was done by a person. A pipeline lets the server do it. `aminah` describes the work once, in a file named `.gitlab-ci.yml` at the top of the project, and GitLab runs it on every push. The jobs run on this VM's own runner, `runner-lab-1`, which was set up for you.
 
@@ -179,78 +246,98 @@ Until now, every check was done by a person. A pipeline lets the server do it. `
 
 ### 2.1 — See the runner
 
-1. In the left sidebar, select **Settings** > **CI/CD**. Expand **Runners**.
-2. The first tab, `Assigned project runners`, says `No project runners found`. Select the **Instance** tab: `runner-lab-1` is `Online` and `Idle`.
+1. In the left sidebar, select **Settings** > **CI/CD**.
+2. Next to **Runners**, select **Expand**.
+3. The first tab, `Assigned project runners`, says `No project runners found`. Select the **Instance** tab: `runner-lab-1` is `Online` and `Idle`.
 
    ![The runner-lab-1 runner, online](img/day2/02-01-runner-online.png)
 
 ### 2.2 — Write the pipeline file on a branch
 
-1. Make the branch first. Select **Code** > **Branches** > **New branch**. In **Branch name**, type `ci/pipeline`; leave **Create from** as `main`. Select **Create branch**.
-2. Select **Build** > **Pipeline editor**. At the top, the branch selector must show `ci/pipeline`; if it shows `main`, select it and choose **ci/pipeline**.
-3. GitLab says `Get up and running with GitLab CI/CD`. On the `Write your own` card, select **Start building**. An editor opens with an example file.
-4. Select all the example text (click in the editor, press **Ctrl+A**) and delete it. Paste this in its place:
+**Make the branch**
 
-   ```yaml
-   stages:
-     - test
-     - build
+1. In the left sidebar, select **Code** > **Branches**.
+2. Select **New branch**.
+3. In **Branch name**, type `ci/pipeline`.
+4. Leave **Create from** as `main`.
+5. Select **Create branch**.
 
-   test:
-     stage: test
-     script:
-       - bash tests/check.sh
+**Write the file**
 
-   build:
-     stage: build
-     script:
-       - APP_VERSION=$(tr -d '[:space:]' < VERSION)
-       - echo "Building version $APP_VERSION"
-       - rm -rf build
-       - mkdir build
-       - cp index.html style.css app.js build/
-       - echo "$APP_VERSION" > build/version.txt
-       - tar -czf "sistem-aduan-$APP_VERSION.tar.gz" -C build .
-     artifacts:
-       paths:
-         - build/
-         - sistem-aduan-*.tar.gz
-       expire_in: 1 week
-   ```
+6. In the left sidebar, select **Build** > **Pipeline editor**.
+7. Look at the branch selector at the top of the page. It must show `ci/pipeline`. If it shows `main`, select it and choose **ci/pipeline**.
+8. GitLab says `Get up and running with GitLab CI/CD`. On the `Write your own` card, select **Start building**. An editor opens with an example file.
+9. Click inside the editor, press **Ctrl+A** to select all the example text, and press **Delete**.
+10. Paste this in its place:
 
-   | Line | What it means |
-   |---|---|
-   | `stages:` | The order the work runs in: all of `test`, then all of `build`. |
-   | `script:` | The commands the runner types, one per line. |
-   | `APP_VERSION=$(...)` | Read the `VERSION` file, so `APP_VERSION` becomes `1.0.1`. |
-   | `build/version.txt` | The page footer reads this file to show its version. |
-   | `artifacts:` | Keep `build/` and the `.tar.gz` so later jobs, and you, can download them. |
+    ```yaml
+    stages:
+      - test
+      - build
 
-5. Above the editor, GitLab shows `Pipeline syntax is correct.` Spaces at the start of a line matter in this file; if GitLab shows a red message instead, check the indentation against the block above.
+    test:
+      stage: test
+      script:
+        - bash tests/check.sh
 
-   ![The Pipeline editor with valid syntax](img/day2/02-02-ci-valid.png)
+    build:
+      stage: build
+      script:
+        - APP_VERSION=$(tr -d '[:space:]' < VERSION)
+        - echo "Building version $APP_VERSION"
+        - rm -rf build
+        - mkdir build
+        - cp index.html style.css app.js build/
+        - echo "$APP_VERSION" > build/version.txt
+        - tar -czf "sistem-aduan-$APP_VERSION.tar.gz" -C build .
+      artifacts:
+        paths:
+          - build/
+          - sistem-aduan-*.tar.gz
+        expire_in: 1 week
+    ```
 
-6. Below the editor, in **Commit message**, type `Add CI pipeline: test and build`. **Branch** shows `ci/pipeline`. Select **Commit changes**.
+    | Line | What it means |
+    |---|---|
+    | `stages:` | The order the work runs in: all of `test`, then all of `build`. |
+    | `script:` | The commands the runner types, one per line. |
+    | `APP_VERSION=$(...)` | Read the `VERSION` file, so `APP_VERSION` becomes `1.0.1`. |
+    | `build/version.txt` | The page footer reads this file to show its version. |
+    | `artifacts:` | Keep `build/` and the `.tar.gz` so later jobs, and you, can download them. |
+
+11. Above the editor, GitLab shows `Pipeline syntax is correct.` Spaces at the start of a line matter in this file; if GitLab shows a red message instead, check the indentation against the block above.
+
+    ![The Pipeline editor with valid syntax](img/day2/02-02-ci-valid.png)
+
+**Commit it**
+
+12. Scroll below the editor. In **Commit message**, type `Add CI pipeline: test and build`.
+13. Check that **Branch** shows `ci/pipeline`.
+14. Select **Commit changes**.
 
 ### 2.3 — Open the MR and merge it
 
-1. Select **Code** > **Merge requests**. A banner says `You pushed to ci/pipeline`. Select **Create merge request**, then **Create merge request** again on the form. Leave `Delete source branch when merge request is accepted` ticked.
-2. The MR runs a pipeline on the branch first. Wait until it shows `Pipeline #… passed`.
+1. In the left sidebar, select **Code** > **Merge requests**.
+2. A banner says `You pushed to ci/pipeline`. In the banner, select **Create merge request**.
+3. On the `New merge request` form, leave `Delete source branch when merge request is accepted` ticked.
+4. Select **Create merge request**. The MR page opens.
+5. The MR runs a pipeline on the branch first. Wait until it shows `Pipeline #… passed` (1–2 minutes).
 
    ![The MR with its branch pipeline passed](img/day2/02-03-mr-pipeline-passed.png)
 
-3. Select **Merge**.
+6. Select **Merge**.
 
 > **Keyboard shortcuts:** GitLab reacts to single keys when no text field is selected (for example `i` opens a new issue). Always click into a field before you type.
 
 ### 2.4 — Watch the pipeline on `main`
 
-1. Select **Build** > **Pipelines**. The top row is the newest run, on `main`. Wait until it shows `Passed`.
-2. Select the pipeline's status badge. The page shows two stages, `test` then `build`.
+1. In the left sidebar, select **Build** > **Pipelines**. The top row is the newest run, on `main`.
+2. Wait until that row shows `Passed`.
+3. Select the row's status badge (`Passed`). You see two stages, `test` then `build`.
 
    ![The pipeline with its test and build stages](img/day2/02-04-pipeline-graph.png)
 
-3. Select the **build** job. The log is the runner typing the commands from `aminah`'s file. Near the end:
+4. Select the **build** job. The log is the runner typing the commands from `aminah`'s file. Near the end:
    ```text
    Building version 1.0.1
    Uploading artifacts...
@@ -258,7 +345,7 @@ Until now, every check was done by a person. A pipeline lets the server do it. `
    sistem-aduan-*.tar.gz: found 1 matching artifact files and directories
    Job succeeded
    ```
-   On the right, under **Job artifacts**, **Browse** shows the files the job kept.
+5. On the right, under **Job artifacts**, select **Browse** to see the files the job kept.
 
    ![The build job log and its artifacts](img/day2/02-05-build-job-log.png)
 
@@ -283,10 +370,12 @@ The script `scripts/deploy.sh`, already in the project, copies the build into `r
 
 ### 3.1 — Add a masked variable
 
-A pipeline often needs a token or password. It must never be written in `.gitlab-ci.yml`, because everyone who can read the project reads that file. `aminah` stores it as a **CI/CD variable** instead.
+A pipeline often needs a token or password. It must never be written in `.gitlab-ci.yml`, because everyone who can read the project reads that file. `aminah` stores it as a CI/CD variable instead.
 
-1. Select **Settings** > **CI/CD**. Expand **Variables** and scroll to **Project variables**. Select **Add variable**.
-2. Fill in (the token is fake; the lab sends nothing):
+1. In the left sidebar, select **Settings** > **CI/CD**.
+2. Next to **Variables**, select **Expand**.
+3. Scroll to `Project variables` and select **Add variable**. A panel opens on the right.
+4. Fill in (the token is fake; the lab sends nothing):
 
    | Field | Value |
    |---|---|
@@ -297,7 +386,8 @@ A pipeline often needs a token or password. It must never be written in `.gitlab
 
    ![Adding the masked NOTIFY_TOKEN variable](img/day2/03-01-add-masked-variable.png)
 
-3. Select **Add variable**. GitLab shows `Variable NOTIFY_TOKEN has been successfully added.` Close the panel with **×**. The list shows `NOTIFY_TOKEN` with the labels `Protected` and `Masked`.
+5. Select **Add variable**. GitLab shows `Variable NOTIFY_TOKEN has been successfully added.`
+6. Close the panel with **×**. The list shows `NOTIFY_TOKEN` with the labels `Protected` and `Masked`.
 
 | Setting | What it does |
 |---|---|
@@ -306,9 +396,19 @@ A pipeline often needs a token or password. It must never be written in `.gitlab
 
 ### 3.2 — Add the staging deploy job
 
-1. Make a branch: **Code** > **Branches** > **New branch**, name `ci/staging`, from `main`, **Create branch**.
-2. **Build** > **Pipeline editor**, branch selector `ci/staging`. The file `aminah` wrote in Topic 2 is there.
-3. Change the `stages:` list and add the new job at the end, so the whole file reads:
+**Make the branch**
+
+1. In the left sidebar, select **Code** > **Branches**.
+2. Select **New branch**.
+3. In **Branch name**, type `ci/staging`. Leave **Create from** as `main`.
+4. Select **Create branch**.
+
+**Change the file**
+
+5. In the left sidebar, select **Build** > **Pipeline editor**.
+6. In the branch selector at the top, check it shows `ci/staging`. If not, select it and choose **ci/staging**. The file from Topic 2 is in the editor.
+7. Click inside the editor, press **Ctrl+A**, and press **Delete**.
+8. Paste the whole new file. It is the Topic 2 file with `deploy` added to `stages:` and a new job at the end:
 
    ```yaml
    stages:
@@ -356,11 +456,23 @@ A pipeline often needs a token or password. It must never be written in `.gitlab
    | `rules: if $CI_COMMIT_BRANCH == "main"` | Run this job only on `main`, never on a feature branch. |
    | `$NOTIFY_TOKEN` | The variable from 3.1. Watch what the log shows for it. |
 
-4. Commit message `Add staging deploy`, **Commit changes**. Open the MR from the banner in **Code** > **Merge requests**, wait for its pipeline to pass, and **Merge**.
+9. Check that GitLab shows `Pipeline syntax is correct.` above the editor.
+
+**Commit, open the MR, merge**
+
+10. Below the editor, in **Commit message**, type `Add staging deploy`. Check that **Branch** shows `ci/staging`.
+11. Select **Commit changes**.
+12. In the left sidebar, select **Code** > **Merge requests**.
+13. In the banner `You pushed to ci/staging`, select **Create merge request**.
+14. On the form, select **Create merge request**.
+15. Wait until the MR shows `Pipeline #… passed`.
+16. Select **Merge**.
 
 ### 3.3 — Watch staging deploy itself
 
-1. **Build** > **Pipelines**: the new pipeline on `main` has three stages. When it passes, open the **deploy_staging** job. In the log:
+1. In the left sidebar, select **Build** > **Pipelines**. The top row is the new pipeline on `main`. It has three stages.
+2. Wait until it shows `Passed`, then select its status badge.
+3. Select the **deploy_staging** job. In the log:
    ```text
    Sending notification (token [MASKED])
    Deploy versi 1.0.1 ke staging: /srv/sistem-aduan/staging/releases/1.0.1
@@ -370,11 +482,11 @@ A pipeline often needs a token or password. It must never be written in `.gitlab
 
    ![The deploy_staging log with the token masked](img/day2/03-02-deploy-staging-log.png)
 
-2. Open `http://192.168.56.10:8081` in a new tab. The complaint form appears with `Versi 1.0.1` at the bottom.
+4. Open a new browser tab and go to `http://192.168.56.10:8081`. The complaint form appears with `Versi 1.0.1` at the bottom.
 
    ![The staging site showing version 1.0.1](img/day2/03-03-staging-site.png)
 
-3. Back in GitLab, select **Operate** > **Environments**. `staging` is listed with its latest deployment and an **Open** button.
+5. Go back to the GitLab tab. In the left sidebar, select **Operate** > **Environments**. `staging` is listed with its latest deployment and an **Open** button.
 
    ![The Environments page with staging](img/day2/03-04-environments.png)
 
@@ -396,8 +508,20 @@ The rule for production: only a `v…` tag deploys there, and a person must pres
 
 `v1.0.1` was tagged on Day 1, before the pipeline existed, so it has no production deploy. So in this MR `aminah` also raises the version to `1.0.2`. It will be the first version the pipeline takes all the way to production.
 
-1. Make a branch `ci/production` from `main`.
-2. **Build** > **Pipeline editor** on `ci/production`. Add these two jobs at the end of the file (the `stages:` list stays the same):
+**Make the branch**
+
+1. In the left sidebar, select **Code** > **Branches**.
+2. Select **New branch**.
+3. In **Branch name**, type `ci/production`. Leave **Create from** as `main`.
+4. Select **Create branch**.
+
+**Add the two jobs**
+
+5. In the left sidebar, select **Build** > **Pipeline editor**.
+6. In the branch selector at the top, check it shows `ci/production`. If not, select it and choose **ci/production**.
+7. Click inside the editor and press **Ctrl+End** to jump to the end of the file (after the `deploy_staging` job).
+8. Press **Enter** twice to leave an empty line. The editor may indent the new line; press **Backspace** until the cursor is at the very left of the line.
+9. Paste these two jobs. The `stages:` list at the top stays the same:
 
    ```yaml
    deploy_production:
@@ -430,17 +554,38 @@ The rule for production: only a `v…` tag deploys there, and a person must pres
    | `when: manual` | `deploy_production` waits for a person to press **Run**. |
    | `release:` | Creates a GitLab release named after the tag. |
 
-3. Commit message `Add production deploy and release`, **Commit changes**.
-4. Now the version, on the same branch. Select **Code** > **Repository**, switch the branch selector to **ci/production**, and select **VERSION** > **Edit** > **Edit single file**. Change `1.0.1` to `1.0.2` and select **Commit changes**. In the dialog, type `Bump version to 1.0.2`, keep `Commit to the current ci/production branch`, and select **Commit changes**.
-5. Open the MR from the banner. If the pipeline is still running, the button reads **Set to auto-merge**: select it, and GitLab merges by itself when the pipeline passes. If the pipeline has already passed, select **Merge**.
+10. Check that GitLab shows `Pipeline syntax is correct.` If not, check that `deploy_production:` and `release:` start at the very left, like `deploy_staging:`.
+11. In **Commit message**, type `Add production deploy and release`. Check that **Branch** shows `ci/production`.
+12. Select **Commit changes**.
 
-   ![Set to auto-merge while the pipeline runs](img/day2/04-01-auto-merge.png)
+**Bump the version, on the same branch**
 
-6. When the `main` pipeline passes, port 8081 shows `Versi 1.0.2`.
+13. In the left sidebar, select **Code** > **Repository**.
+14. Select the branch selector above the files (it shows `main`) and choose **ci/production**.
+15. In the file list, select **VERSION**.
+16. Select **Edit** > **Edit single file**.
+17. Change `1.0.1` to `1.0.2`. The file holds only this one line.
+18. Select **Commit changes**.
+19. In **Commit message**, type `Bump version to 1.0.2`.
+20. Keep `Commit to the current ci/production branch`. Select **Commit changes**.
+
+**Open the MR and merge**
+
+21. In the left sidebar, select **Code** > **Merge requests**.
+22. In the banner `You pushed to ci/production`, select **Create merge request**.
+23. On the form, select **Create merge request**.
+24. If the pipeline is still running, the button reads **Set to auto-merge**: select it, and GitLab merges by itself when the pipeline passes. If the pipeline has already passed, select **Merge**.
+
+    ![Set to auto-merge while the pipeline runs](img/day2/04-01-auto-merge.png)
+
+25. In the left sidebar, select **Build** > **Pipelines**. Wait until the top row, on `main`, shows `Passed`.
+26. In the staging tab, refresh `http://192.168.56.10:8081`. It shows `Versi 1.0.2`.
 
 ### 4.2 — Tag `v1.0.2` and deploy it to production
 
-1. Select **Code** > **Tags** > **New tag**:
+1. In the left sidebar, select **Code** > **Tags**.
+2. Select **New tag**.
+3. Fill in:
 
    | Field | Value |
    |---|---|
@@ -448,26 +593,30 @@ The rule for production: only a `v…` tag deploys there, and a person must pres
    | **Create from** | `main` |
    | **Message** | `Release 1.0.2` |
 
-   Select **Create tag**.
-2. The tag starts a pipeline. Open **Build** > **Pipelines** and select it. `test`, `build` and `release` run by themselves, and `deploy_production` waits. When `release` has passed, refresh the page: the status changes from `Running` to `Blocked`.
+4. Select **Create tag**. The tag starts a pipeline.
+5. In the left sidebar, select **Build** > **Pipelines**. The top row shows the tag `v1.0.2`. Select its status badge.
+6. `test`, `build` and `release` run by themselves, and `deploy_production` waits. When `release` has passed, refresh the page: the status changes from `Running` to `Blocked`.
 
    ![The tag pipeline waiting on deploy_production](img/day2/04-02-tag-pipeline-manual.png)
 
-3. Select **Run** (▶) on `deploy_production`.
-4. When it passes, open `http://192.168.56.10:8082`. Production shows `Versi 1.0.2`.
+7. On the `deploy_production` job, select **Run** (▶).
+8. Wait until `deploy_production` shows a green tick (`passed`).
+9. Open a new browser tab and go to `http://192.168.56.10:8082`. Production shows `Versi 1.0.2`.
 
    ![The production site showing version 1.0.2](img/day2/04-03-production-site.png)
 
-5. Select **Deploy** > **Releases**. `Sistem Aduan v1.0.2` is there, made by the pipeline: no one filled in a form.
+10. Go back to the GitLab tab. In the left sidebar, select **Deploy** > **Releases**. `Sistem Aduan v1.0.2` is there, made by the pipeline: no one filled in a form.
 
-   ![The release created by the pipeline](img/day2/04-04-releases-list.png)
+    ![The release created by the pipeline](img/day2/04-04-releases-list.png)
 
 > **The `release` job is slow the first time.** Its log shows `A new version of glab is available` and pauses for about half a minute while the release tool checks for updates. That is normal.
 
 ### 4.3 — Where rollback lives
 
-1. Select **Operate** > **Environments** and select **production**. The **Deployment history** tab lists every deploy, newest first.
-2. The newest row has **Re-deploy to environment** (↻). Every older row has **Rollback environment** (↺): it runs that older deploy job again, so its version becomes `current` once more.
+1. In the left sidebar, select **Operate** > **Environments**.
+2. Select **production**.
+3. The **Deployment history** tab lists every deploy, newest first.
+4. The newest row has **Re-deploy to environment** (↻). Every older row has **Rollback environment** (↺): it runs that older deploy job again, so its version becomes `current` once more.
 
 There is only one production deploy so far, so there is nothing to roll back to yet. `aminah` uses the button in the lab (Topic 5).
 
@@ -479,47 +628,93 @@ There is only one production deploy so far, so there is nothing to roll back to 
 
 ## Topic 5 — Hands-on lab: ship v1.1.0, then roll it back
 
-**Goal:** take one feature all the way to production on your own, then handle a bad release by rolling back. The steps are short; look back at Topics 2–4 when you need to.
+**Goal:** take one feature all the way to production, then handle a bad release by rolling back. Every step uses something from Topics 1–4.
 
-**Open:** GitLab as `aminah`.
+**Open:** GitLab as `aminah`; the staging and production sites in two more tabs.
 
 **The story:** the team adds a `Tarikh aduan` (complaint date) field. It is a new feature, so the version goes to `1.1.0`. After it reaches production, a complaint comes in, and `aminah` puts `1.0.2` back.
 
 ### Part A — Ship v1.1.0
 
-1. **The feature.** Open **index.html** on `main`. After the two phone-number lines, add:
+**The feature, on the branch `feature/complaint-date`**
+
+1. In the left sidebar, select **Code** > **Repository**. The branch selector shows `main`.
+2. Select **index.html**, then **Edit** > **Edit single file**.
+3. Find the two phone-number lines from Day 1:
+   ```html
+         <label for="telefon">Nombor telefon</label>
+         <input type="tel" id="telefon" name="telefon" placeholder="012-3456789">
+   ```
+4. Click at the end of the second line, press **Enter**, and paste:
    ```html
          <label for="tarikh">Tarikh aduan</label>
          <input type="date" id="tarikh" name="tarikh">
    ```
-   Commit to a new branch `feature/complaint-date` with an MR, message `Add complaint date field`.
-2. **The version.** Switch to the branch **feature/complaint-date** and edit **VERSION** to `1.1.0`. Commit message `Bump version to 1.1.0`, to the current branch.
-3. **Merge.** Open the MR `Add complaint date field`. The **Changes** tab shows `index.html` and `VERSION`. When its pipeline passes, select **Merge**.
-4. **Check staging.** When the `main` pipeline passes, port 8081 shows `1.1.0` and the new date field.
-5. **Tag.** **Code** > **Tags** > **New tag**: `v1.1.0` from `main`, message `Release 1.1.0`.
-6. **Production.** In the `v1.1.0` pipeline, select **Run** (▶) on `deploy_production`. Port 8082 shows `1.1.0`.
+5. Select **Commit changes**.
+6. In **Commit message**, type `Add complaint date field`.
+7. Under **New branch**, replace the suggested name with `feature/complaint-date`.
+8. Make sure **Create a merge request for this change** is ticked, and select **Commit changes**.
+9. On the `New merge request` form, select **Create merge request**. Do not merge yet: the version comes first.
+
+**The version, on the same branch**
+
+10. In the left sidebar, select **Code** > **Repository**.
+11. Select the branch selector (it shows `main`) and choose **feature/complaint-date**.
+12. Select **VERSION**, then **Edit** > **Edit single file**.
+13. Change `1.0.2` to `1.1.0`.
+14. Select **Commit changes**. In **Commit message**, type `Bump version to 1.1.0`.
+15. Keep `Commit to the current feature/complaint-date branch`. Select **Commit changes**.
+
+**Merge**
+
+16. In the left sidebar, select **Code** > **Merge requests**, then **Add complaint date field**.
+17. Select the **Changes** tab. It shows two files: `index.html` and `VERSION`.
+18. Select the **Overview** tab. Wait until it shows `Pipeline #… passed`.
+19. Select **Merge**. If the button says **Set to auto-merge**, select it: GitLab merges when the pipeline passes.
+
+**Check staging**
+
+20. In the left sidebar, select **Build** > **Pipelines**. Wait until the top row, on `main`, shows `Passed`.
+21. In the staging tab, refresh `http://192.168.56.10:8081`. It shows `Versi 1.1.0` and the new `Tarikh aduan` field.
+
+**Tag and deploy to production**
+
+22. In the left sidebar, select **Code** > **Tags**, then **New tag**.
+23. In **Tag name**, type `v1.1.0`. Leave **Create from** as `main`. In **Message**, type `Release 1.1.0`.
+24. Select **Create tag**.
+25. In the left sidebar, select **Build** > **Pipelines**. Select the status badge of the top row, the tag `v1.1.0`.
+26. Wait until the pipeline shows `Blocked`. On the `deploy_production` job, select **Run** (▶).
+27. When `deploy_production` has passed, refresh the production tab `http://192.168.56.10:8082`. It shows `Versi 1.1.0`.
 
 ### Part B — Roll back
 
-7. **A problem is reported.** Treat `1.1.0` as broken. Select **Operate** > **Environments** > **production**. On the older row for `v1.0.2`, select **Rollback environment** (↺).
+28. A problem is reported. Treat `1.1.0` as broken. In the GitLab tab, in the left sidebar, select **Operate** > **Environments**.
+29. Select **production**. The **Deployment history** tab lists two deploys: `v1.1.0` on top, `v1.0.2` below it.
+30. On the older row, for `v1.0.2`, select **Rollback environment** (↺).
 
-   ![The production deployment history with the Rollback button](img/day2/05-01-rollback-button.png)
+    ![The production deployment history with the Rollback button](img/day2/05-01-rollback-button.png)
 
-8. GitLab asks `Rollback environment production?`. Select **Rollback environment**.
+31. GitLab asks `Rollback environment production?`. Select **Rollback environment**.
 
-   ![The rollback confirmation](img/day2/05-02-rollback-confirm.png)
+    ![The rollback confirmation](img/day2/05-02-rollback-confirm.png)
 
-9. A new row appears at the top, `Running`, for `v1.0.2`. When it shows `Success`, refresh port 8082: production is back on `1.0.2`. Staging still has `1.1.0`, so the team can find the problem there while users are safe.
+32. A new row appears at the top, `Running`, for `v1.0.2`. Wait until it shows `Success`.
+33. Refresh the production tab `http://192.168.56.10:8082`: production is back on `Versi 1.0.2`. Refresh the staging tab: staging still has `1.1.0`, so the team can find the problem there while users are safe.
 
 > **Recap:** a bad release is not a crisis when going back takes one click. The tag is the release; production is just a link you can move.
 
 **Checkpoint ✅** Port 8082 shows `1.0.2` after the rollback; **Deploy** > **Releases** lists `v1.0.2` and `v1.1.0`; the production **Deployment history** shows three deploys.
 
-**Extra, if you finish early: fix forward as v1.1.1.** The real problem: the form can be sent without a date. On a new branch `hotfix/require-date`, edit **app.js** and add `'tarikh'` to the list of required fields:
-```javascript
-  var wajib = ['nama', 'emel', 'tarikh', 'kategori', 'aduan'];
-```
-Bump **VERSION** to `1.1.1` on the same branch, merge, tag `v1.1.1`, and run `deploy_production`. On port 8082, fill in every field except the date and select **Hantar aduan**: it now says `Sila lengkapkan semua ruangan.`
+**Extra, if you finish early: fix forward as v1.1.1.** The real problem: the form can be sent without a date.
+1. In **Code** > **Repository** (on `main`), select **app.js**, then **Edit** > **Edit single file**.
+2. Find the line `var wajib = ['nama', 'emel', 'kategori', 'aduan'];` and add `'tarikh'`, so it reads:
+   ```javascript
+     var wajib = ['nama', 'emel', 'tarikh', 'kategori', 'aduan'];
+   ```
+3. **Commit changes**: message `Require complaint date`, **New branch** `hotfix/require-date`, **Create a merge request for this change** ticked, then **Commit changes** and **Create merge request**.
+4. In **Code** > **Repository**, switch the branch selector to **hotfix/require-date**. Edit **VERSION** to `1.1.1` and commit to the current branch.
+5. Merge the MR, create the tag `v1.1.1` from `main`, and **Run** `deploy_production` in its pipeline.
+6. On port 8082, fill in every field except the date and select **Hantar aduan**: it now says `Sila lengkapkan semua ruangan.`
 
 ---
 
