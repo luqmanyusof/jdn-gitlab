@@ -59,12 +59,13 @@ Lab sign-in details (they exist only inside the lab VM):
 
 1. Select **gitlab-lab**, then the arrow next to **Start** > **Headless Start**.
 2. Wait 10–15 minutes. GitLab shows `Waiting for GitLab to boot` (error `502`) until it is ready; that is normal.
-3. In the browser, open `http://192.168.56.10` and sign in as `root` with `Latihan@JDN2026`.
-4. In PowerShell, open the SSH session:
+3. In the browser, open `http://192.168.56.10`.
+4. In **Username or primary email**, type `root`. In **Password**, type `Latihan@JDN2026`. Select **Sign in**.
+5. On your laptop, open **PowerShell** (Start menu, type `PowerShell`, press **Enter**) and type:
    ```powershell
    ssh latihan@192.168.56.10
    ```
-   Type the password `Latihan@2026`.
+6. Type the password `Latihan@2026` (nothing appears while you type) and press **Enter**.
 
 **Checkpoint ✅** You are signed in to GitLab as `root`, and your SSH prompt shows `latihan@gitlab-lab`.
 
@@ -158,7 +159,7 @@ The backup name ends in `_19.4.11`. It can only be restored into 19.4.11, so it 
 8. The banner appears at the top of every page, for every user, and the list shows it as `Active`.
 
    ![Broadcast message banner warning about the upgrade](img/day3/01-03-broadcast-message.png)
-9. Sign in as `aminah` in a private browser window: she sees the banner too.
+9. Open a private window (in Chrome or Edge press **Ctrl+Shift+N**; in Firefox **Ctrl+Shift+P**) and go to `http://192.168.56.10`. In **Username or primary email**, type `aminah`; in **Password**, type `JDN@Lab26`; select **Sign in**. `aminah` sees the banner too. Keep this private window open: `aminah` works in it in Topics 2, 4 and 5.
 10. There is no upgrade today, so remove the message. Go back to the normal window, where `root` is still in the Admin area. In the left sidebar, select **Messages**. In the `Actions` column of the message, select **Delete** (the bin icon). GitLab asks `Do you really want to delete this broadcast message?`: select **Delete message**.
 
 ### 1.6 — What the upgrade itself looks like (concept)
@@ -188,11 +189,11 @@ On your own server, after 1.1–1.5, the upgrade to the next stop is:
 
 **Goal:** add a second runner to the project, register it on the server, and pause and resume it.
 
-**Open:** GitLab as `aminah` (sign out of `root` first, or use a private browser window); the SSH session as `latihan`.
+**Open:** the private window where `aminah` is signed in (1.5 step 9; if you closed it, open a new private window and sign in as `aminah` with `JDN@Lab26`); the SSH session as `latihan`.
 
 ### 2.1 — Create a runner in GitLab
 
-1. Open `http://192.168.56.10/jdn/aplikasi/sistem-aduan`. In the left sidebar, select **Settings** > **CI/CD**.
+1. In the private window (as `aminah`), open `http://192.168.56.10/jdn/aplikasi/sistem-aduan`. In the left sidebar, select **Settings** > **CI/CD**.
 2. Next to **Runners**, select **Expand**. Under `Available Runners` there are four tabs: `Assigned project runners` (empty: `This project does not have any project runners yet`), `Other available project runners`, `Group` and `Instance`. Select **Instance**: `runner-lab-1` is there. It serves every project on this GitLab.
 
    > **`Something went wrong while fetching runner data`?** GitLab has only just started. Wait a minute and refresh the page.
@@ -486,7 +487,7 @@ The trainer's script breaks one thing at a time. It tells you only that somethin
    sudo /opt/lab/fault.sh 4
    ```
    > **This one takes 5–10 minutes** and prints nothing until it is done. Leave it running, and read 4.5 while you wait.
-2. The symptom: `farid` reports he cannot sign in. When he tries, GitLab says `Your account has been blocked. Please contact your GitLab administrator if you think this is an error.`
+2. Wait until the script finishes and the prompt `latihan@gitlab-lab:~$` comes back. The symptom: `farid` reports he cannot sign in (you do not need to sign in as him). When he tries, GitLab says `Your account has been blocked. Please contact your GitLab administrator if you think this is an error.`
 3. Look: as `root`, in the upper-right corner, select **Admin**. In the left sidebar, select **Instance overview** > **Users**. In the search box, type `farid` and press **Enter**. Under his name, `farid@jdn.lab` has a red `Blocked` label.
 
    ![farid shown as Blocked in the Admin users list](img/day3/04-04-user-blocked.png)

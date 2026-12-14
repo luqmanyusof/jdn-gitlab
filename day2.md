@@ -66,7 +66,10 @@ A snapshot is a saved copy of the whole VM. If a lab goes wrong today, you go ba
 
 1. Select **gitlab-lab**, then the arrow next to **Start** > **Headless Start**.
 2. Wait 10–15 minutes. GitLab shows `Waiting for GitLab to boot` (error `502`) until it is ready; that is normal.
-3. In the browser, open `http://192.168.56.10` and sign in as `aminah` with `JDN@Lab26`.
+3. In the browser, open `http://192.168.56.10`.
+4. In **Username or primary email**, type `aminah`.
+5. In **Password**, type `JDN@Lab26`.
+6. Select **Sign in**.
 
 **Checkpoint ✅** The VM shows `Running`, and you are signed in as `aminah`.
 
@@ -466,7 +469,7 @@ A pipeline often needs a token or password. It must never be written in `.gitlab
 13. In the banner `You pushed to ci/staging`, select **Create merge request**.
 14. On the form, leave `Assignee` and `Reviewer` empty (they show `Unassigned`), then select **Create merge request**.
 15. Wait until the MR shows `Pipeline #… passed`.
-16. Select **Merge**.
+16. Select **Merge**. If the button says **Set to auto-merge**, select it: GitLab merges when the pipeline passes.
 
 ### 3.3 — Watch staging deploy itself
 
@@ -640,7 +643,7 @@ There is only one production deploy so far, so there is nothing to roll back to 
 
 1. In the left sidebar, select **Code** > **Repository**. The branch selector shows `main`.
 2. Select **index.html**, then **Edit** > **Edit single file**.
-3. Find the two phone-number lines from Day 1:
+3. Find the two phone-number lines from Day 1 (about lines 23–24):
    ```html
          <label for="telefon">Nombor telefon</label>
          <input type="tel" id="telefon" name="telefon" placeholder="012-3456789">
@@ -683,7 +686,7 @@ There is only one production deploy so far, so there is nothing to roll back to 
 23. In **Tag name**, type `v1.1.0`. Leave **Create from** as `main`. In **Message**, type `Release 1.1.0`.
 24. Select **Create tag**.
 25. In the left sidebar, select **Build** > **Pipelines**. Select the status badge of the top row, the tag `v1.1.0`.
-26. Wait until the pipeline shows `Blocked`. On the `deploy_production` job, select **Run** (▶).
+26. Wait until the pipeline shows `Blocked` (refresh the page to see it). On the `deploy_production` job, select **Run** (▶).
 27. When `deploy_production` has passed, refresh the production tab `http://192.168.56.10:8082`. It shows `Versi 1.1.0`.
 
 ### Part B — Roll back
@@ -706,15 +709,48 @@ There is only one production deploy so far, so there is nothing to roll back to 
 **Checkpoint ✅** Port 8082 shows `1.0.2` after the rollback; **Deploy** > **Releases** lists `v1.0.2` and `v1.1.0`; the production **Deployment history** shows three deploys.
 
 **Extra, if you finish early: fix forward as v1.1.1.** The real problem: the form can be sent without a date.
-1. In **Code** > **Repository** (on `main`), select **app.js**, then **Edit** > **Edit single file**.
-2. Find the line `var wajib = ['nama', 'emel', 'kategori', 'aduan'];` and add `'tarikh'`, so it reads:
+
+*The fix, on the branch `hotfix/require-date`*
+
+1. In the left sidebar, select **Code** > **Repository**. The branch selector shows `main`.
+2. Select **app.js**, then **Edit** > **Edit single file**.
+3. Find this line (about line 18):
+   ```javascript
+     var wajib = ['nama', 'emel', 'kategori', 'aduan'];
+   ```
+4. Add `'tarikh'` after `'emel'`, so the line reads:
    ```javascript
      var wajib = ['nama', 'emel', 'tarikh', 'kategori', 'aduan'];
    ```
-3. **Commit changes**: message `Require complaint date`, **New branch** `hotfix/require-date`, **Create a merge request for this change** ticked, then **Commit changes**; on the form leave `Assignee` and `Reviewer` empty and select **Create merge request**.
-4. In **Code** > **Repository**, switch the branch selector to **hotfix/require-date**. Edit **VERSION** to `1.1.1` and commit to the current branch.
-5. Merge the MR, create the tag `v1.1.1` from `main`, and **Run** `deploy_production` in its pipeline.
-6. On port 8082, fill in every field except the date and select **Hantar aduan**: it now says `Sila lengkapkan semua ruangan.`
+5. Select **Commit changes**.
+6. In **Commit message**, type `Require complaint date`.
+7. Under **New branch**, replace the suggested name with `hotfix/require-date`.
+8. Make sure **Create a merge request for this change** is ticked, and select **Commit changes**.
+9. On the `New merge request` form, leave `Assignee` and `Reviewer` empty (they show `Unassigned`), then select **Create merge request**. Do not select **Merge** yet: the version change comes first.
+
+*The version, on the same branch*
+
+10. In the left sidebar, select **Code** > **Repository**.
+11. Select the branch selector (it shows `main`) and choose **hotfix/require-date**.
+12. Select **VERSION**, then **Edit** > **Edit single file**.
+13. Change `1.1.0` to `1.1.1`.
+14. Select **Commit changes**. In **Commit message**, type `Bump version to 1.1.1`.
+15. Keep `Commit to the current hotfix/require-date branch`. Select **Commit changes**.
+
+*Merge, tag and deploy*
+
+16. In the left sidebar, select **Code** > **Merge requests**, then **Require complaint date**.
+17. Wait until it shows `Pipeline #… passed`, then select **Merge**. If the button says **Set to auto-merge**, select it.
+18. In the left sidebar, select **Build** > **Pipelines**. Wait until the top row, on `main`, shows `Passed`.
+19. In the left sidebar, select **Code** > **Tags**, then **New tag**.
+20. In **Tag name**, type `v1.1.1`. Leave **Create from** as `main`. In **Message**, type `Release 1.1.1`. Select **Create tag**.
+21. In the left sidebar, select **Build** > **Pipelines**. Select the status badge of the top row, the tag `v1.1.1`.
+22. Wait until the pipeline shows `Blocked` (refresh the page to see it). On the `deploy_production` job, select **Run** (▶).
+23. When `deploy_production` has passed, refresh the production tab `http://192.168.56.10:8082`. It shows `Versi 1.1.1`.
+
+*Test the fix*
+
+24. On port 8082, fill in every field except `Tarikh aduan`, then select **Hantar aduan**. The form says `Sila lengkapkan semua ruangan.`
 
 ---
 
@@ -722,18 +758,24 @@ There is only one production deploy so far, so there is nothing to roll back to 
 
 **Goal:** look at the data GitLab keeps, with read-only queries, and understand why you never change it by hand.
 
-**Open:** the SSH session as `latihan` (`ssh latihan@192.168.56.10`, password `Latihan@2026`).
+**Open:** PowerShell on your laptop. You open the SSH session as `latihan` in 6.1.
 
 GitLab keeps nearly everything — users, projects, merge requests, tags, releases, settings — in a PostgreSQL database called `gitlabhq_production`. The repositories themselves live in Git (Gitaly), not in the database.
 
 ### 6.1 — Open the database console
 
-1. Open the GitLab PostgreSQL console:
+1. On your laptop, open **PowerShell** (Start menu, type `PowerShell`, press **Enter**).
+2. Type:
+   ```powershell
+   ssh latihan@192.168.56.10
+   ```
+3. Type the password `Latihan@2026` (nothing appears while you type) and press **Enter**. The prompt changes to `latihan@gitlab-lab:~$`. Keep this window open: Topics 7–9 use it too.
+4. Open the GitLab PostgreSQL console:
    ```bash
    sudo gitlab-psql
    ```
    The prompt changes to `gitlabhq_production=#`.
-2. Check the version:
+5. Check the version:
    ```sql
    SELECT version();
    ```
@@ -858,11 +900,21 @@ A backup on the same disk as GitLab is lost if the disk is lost. Copy it to your
    sudo chown latihan:latihan /home/latihan/*_gitlab_backup.tar
    ```
    The `sh -c '…'` matters: only root can look inside the backups folder, so the `*` (all backup files) must be read by root, not by `latihan`.
-2. In **PowerShell on your laptop** (not in the SSH session), copy it down:
+2. Open a second **PowerShell** window on your laptop (Start menu, type `PowerShell`, press **Enter**). Keep the SSH window open.
+3. In the new window, go to your Downloads folder:
+   ```powershell
+   cd $HOME\Downloads
+   ```
+4. Copy the backup down:
    ```powershell
    scp latihan@192.168.56.10:/home/latihan/*_gitlab_backup.tar .
    ```
-   Type the password `Latihan@2026`. The file lands in your current folder.
+   Type the password `Latihan@2026` (nothing appears while you type) and press **Enter**.
+5. Check the file is there:
+   ```powershell
+   dir *_gitlab_backup.tar
+   ```
+   It lists one `..._19.4.11_gitlab_backup.tar`. You can close this second window.
 
 ### 7.4 — Schedule and retention (read, do not run)
 
@@ -958,11 +1010,17 @@ Restoring overwrites the current data with the backup. In this lab that is safe 
 
 Deleting a project in GitLab takes two steps. The first only schedules it for deletion in 30 days. The second deletes it for good. `root` does both, so the data is really gone and the restore has something to prove.
 
-1. As `root`, open the project `jdn/aplikasi/sistem-aduan`, then **Settings** > **General**. Next to **Advanced**, select **Expand**.
-2. Scroll down to `Delete project` and select **Delete**. The dialog says the project goes into `a pending deletion state for 30 days`. Type `jdn/aplikasi/sistem-aduan` and select **Yes, delete project**.
-3. GitLab renames the project `sistem-aduan-deletion_scheduled-1` and keeps it. Open it again (**Search or go to…**, type `sistem-aduan`), then **Settings** > **General**, and expand **Advanced**. `root` now sees **Restore** and **Delete permanently**.
-4. Select **Delete permanently**. The dialog says the project will be deleted `immediately` and `This action cannot be undone`. Type the path it shows, `jdn/aplikasi/sistem-aduan-deletion_scheduled-1`, and select **Yes, delete project**.
-5. Confirm it is gone: as `aminah`, open `http://192.168.56.10/jdn/aplikasi/sistem-aduan`. GitLab shows `404: Page not found`.
+1. Open a private window (in Chrome or Edge press **Ctrl+Shift+N**; in Firefox **Ctrl+Shift+P**) and go to `http://192.168.56.10`.
+2. In **Username or primary email**, type `root`. In **Password**, type `Latihan@JDN2026`. Select **Sign in**.
+3. Go to `http://192.168.56.10/jdn/aplikasi/sistem-aduan`.
+4. In the left sidebar, select **Settings** > **General**.
+5. Next to **Advanced**, select **Expand**.
+6. Scroll down to `Delete project` and select **Delete**. The dialog says the project goes into `a pending deletion state for 30 days`. Type `jdn/aplikasi/sistem-aduan` and select **Yes, delete project**.
+7. GitLab renames the project `sistem-aduan-deletion_scheduled-1` and keeps it. To open it again, at the top of the page select **Search or go to…** and type `sistem-aduan`.
+8. In the results, select **sistem-aduan-deletion_scheduled-1**.
+9. In the left sidebar, select **Settings** > **General**. Next to **Advanced**, select **Expand**. `root` now sees **Restore** and **Delete permanently**.
+10. Select **Delete permanently**. The dialog says the project will be deleted `immediately` and `This action cannot be undone`. Type the path it shows, `jdn/aplikasi/sistem-aduan-deletion_scheduled-1`, and select **Yes, delete project**.
+11. Confirm it is gone: in your normal window (as `aminah`), open `http://192.168.56.10/jdn/aplikasi/sistem-aduan`. GitLab shows `404: Page not found`.
 
 > **On a real server:** the 30-day wait is a safety net. If someone deletes a project by mistake, an administrator opens it and selects **Restore**: no backup needed. Only **Delete permanently** really loses the data, and then only a backup brings it back.
 
