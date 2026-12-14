@@ -42,7 +42,7 @@ Lab sign-in details (they exist only inside the lab VM):
 
 > **Missed Day 2, or your VM is broken?** Your trainer has a ready-made VM in the state the end of Day 2 leaves it in: `gitlab-lab-hari3.ova`, on the same Google Drive link.
 > 1. In the VirtualBox Manager, right-click your old **gitlab-lab**, then **Remove** > **Delete all files**.
-> 2. Download `gitlab-lab-hari3.ova` (about 8.5 GB) and `SHA256SUMS.txt`, then check and import it exactly as in Day 1, "Before the course" (same settings: 4 CPUs, 6144 MB, Adapter 2 = Host-only Adapter).
+> 2. Download `gitlab-lab-hari3.ova` (8.4 GB) and `SHA256SUMS.txt`, then check and import it exactly as in Day 1, "Before the course" (same settings: 4 CPUs, 6144 MB, Adapter 2 = Host-only Adapter).
 > 3. Carry on below with the snapshot. Everything from Day 2 is already there: the pipeline, the runner `runner-lab-1`, staging and production, releases `v1.0.2` and `v1.1.0`, and the backup from Day 2.
 
 ### Take the start-of-day snapshot
@@ -139,7 +139,7 @@ You work this out with GitLab's Upgrade Path tool (search for "GitLab upgrade pa
 
 ### 1.4 — Back up before an upgrade (concept)
 
-Straight before an upgrade, back up the data and the configuration, as you learnt on Day 2 (you take today's backup in Topic 3.4):
+Straight before an upgrade, back up the data and the configuration, as you learnt on Day 2. Do not run them now: you take today's backup in Topic 3.4.
 ```bash
 sudo gitlab-backup create
 sudo gitlab-ctl backup-etc
@@ -330,7 +330,7 @@ Job artifacts (the builds your pipelines keep) grow quietly. Check how long GitL
 
 1. In GitLab, select **Admin** > **Settings** > **CI/CD**.
 2. Next to **Continuous Integration and Deployment**, select **Expand**.
-3. Scroll to `Default artifacts expiration`. It shows `30 days`. Your pipeline sets its own `expire_in: 1 week`, which wins for its jobs.
+3. Scroll to `Default artifacts expiration`. It shows `30 days`. Your pipeline sets its own `expire_in: 1 week`, which overrides the 30 days for its own jobs.
 4. Below it, `Keep the latest artifacts for all jobs in the latest successful pipelines` is ticked: the newest successful pipeline of each project keeps its artifacts forever. Leave both as they are.
 
    ![Default artifacts expiration setting](img/day3/03-01-artifacts-expiration.png)
@@ -341,7 +341,7 @@ Job artifacts (the builds your pipelines keep) grow quietly. Check how long GitL
    ```bash
    sudo gitlab-rake gitlab:check SANITIZE=true
    ```
-   Each part ends with `Finished`, for example `Checking GitLab App ... Finished`. Read the lines above each: they end `yes`, `OK` or `skipped`. A question that asks about a problem is healthy when it answers `no`, for example `Database contains orphaned GroupMembers? ... no`.
+   Each part ends with `Finished`, for example `Checking GitLab App ... Finished`. Read the lines above each: they end `yes`, `OK` or `skipped`. Some lines ask whether a problem exists. For those, `no` is the healthy answer, for example `Database contains orphaned GroupMembers? ... no`.
 2. Take this week's backup (about 5 minutes). You use it in Topic 5:
    ```bash
    sudo gitlab-backup create
@@ -372,7 +372,7 @@ Job artifacts (the builds your pipelines keep) grow quietly. Check how long GitL
 
 **Goal:** use the checks from Topic 3 to find and fix five problems that really happen on GitLab servers.
 
-**Waiting time:** about 15 minutes: the fault 4 script runs 5–10 minutes (work on 4.5 meanwhile), and GitLab needs 2–5 minutes to come back after fault 3.
+**Waiting time:** about 15 minutes: the fault 4 script runs 5–10 minutes (read 4.5 while you wait), and GitLab needs 2–5 minutes to come back after fault 3.
 
 **Open:** your SSH session; GitLab as `root`, and as `aminah` in a private browser window.
 
@@ -608,7 +608,7 @@ That gap is the RPO. Discuss in your group:
 - A nightly backup loses up to a day. Is that acceptable for your GitLab?
 - What else did you lose? (Production at port 8082 still runs `1.2.0`: the server's files were not part of the disaster, but GitLab no longer knows about that deploy.)
 
-To finish, re-create the release: repeat 5.1 steps 1–8. It goes faster the second time: on the lab VM the whole release took about 7 minutes. Look at the merge request number: it is `!12` again, because GitLab's counters came back from the backup too. **Deploy** > **Releases** lists `v1.2.0`, `v1.1.0` and `v1.0.2` again.
+To finish, re-create the release: repeat 5.1 steps 1–8. It goes faster the second time: on the lab VM the whole release took about 7 minutes. Look at the merge request number: it has the same number as the merge request that was lost (`!12` on the lab VM), because GitLab's counters came back from the backup too. **Deploy** > **Releases** lists `v1.2.0`, `v1.1.0` and `v1.0.2` again.
 
 **Checkpoint ✅** The project is back from the backup, you can say why `v1.2.0` was missing, and `v1.2.0` is released again.
 

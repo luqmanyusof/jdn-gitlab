@@ -88,7 +88,7 @@ The notes below call this "commit to a new branch with an MR".
 
 ### 1.1 — A branch that has fallen behind `main`
 
-You made a branch this morning. Since then, other MRs went into `main`. Your branch has not seen those changes, so whatever you tested on it was tested against old code.
+You are about to make a branch and leave it open. While it waits, another MR goes into `main`. Your branch has not seen that change, so anything you tested on it was tested against old code.
 
 1. Open **style.css**. Add this as the first line:
    ```css
@@ -100,7 +100,7 @@ You made a branch this morning. Since then, other MRs went into `main`. Your bra
    // Sistem Aduan script
    ```
    Commit to a new branch `practice/other` with an MR, message `Add comment to app.js`. On that MR, select **Merge**.
-3. Open **Code** > **Merge requests** > `Add comment to style.css`. Above the **Merge** button GitLab says `The source branch is 2 commits behind the target branch`: the `app.js` commit, plus the merge commit that MR made.
+3. Open **Code** > **Merge requests** > `Add comment to style.css`. Above the **Merge** button GitLab says `The source branch is 2 commits behind the target branch`: the `app.js` commit, plus the merge commit GitLab added when you merged `practice/other`.
 
    ![The MR showing its branch is behind main](img/day2/01-01-branch-behind.png)
 
@@ -394,7 +394,7 @@ The rule for production: only a `v…` tag deploys there, and a person must pres
 
 ### 4.1 — Add the production and release jobs, and bump the version
 
-`v1.0.1` was tagged on Day 1, before the pipeline existed, so it has no production deploy. This change also raises the version to `1.0.2`, which will be the first version the pipeline takes all the way to production.
+`v1.0.1` was tagged on Day 1, before the pipeline existed, so it has no production deploy. So in this MR you also raise the version to `1.0.2`. It will be the first version the pipeline takes all the way to production.
 
 1. Make a branch `ci/production` from `main`.
 2. **Build** > **Pipeline editor** on `ci/production`. Add these two jobs at the end of the file (the `stages:` list stays the same):
@@ -432,7 +432,7 @@ The rule for production: only a `v…` tag deploys there, and a person must pres
 
 3. Commit message `Add production deploy and release`, **Commit changes**.
 4. Now the version, on the same branch. Select **Code** > **Repository**, switch the branch selector to **ci/production**, and select **VERSION** > **Edit** > **Edit single file**. Change `1.0.1` to `1.0.2` and select **Commit changes**. In the dialog, type `Bump version to 1.0.2`, keep `Commit to the current ci/production branch`, and select **Commit changes**.
-5. Open the MR from the banner. If the pipeline is still running, the button reads **Set to auto-merge**: GitLab will merge by itself when the pipeline passes. Otherwise select **Merge**.
+5. Open the MR from the banner. If the pipeline is still running, the button reads **Set to auto-merge**: select it, and GitLab merges by itself when the pipeline passes. If the pipeline has already passed, select **Merge**.
 
    ![Set to auto-merge while the pipeline runs](img/day2/04-01-auto-merge.png)
 
@@ -582,7 +582,7 @@ Type each query ending with a semicolon, then **Enter**.
    \q
    ```
 
-> **Never** change GitLab's tables with `UPDATE`, `INSERT` or `DELETE`. One wrong change can break the whole instance in ways no backup note will explain. To change data, use the web interface, the API, or the `gitlab-rails` tools — they keep every related table in step. These queries only **read**, which is safe.
+> **Never** change GitLab's tables with `UPDATE`, `INSERT` or `DELETE`. One wrong change can break the whole instance in ways that are very hard to find and fix. To change data, use the web interface, the API, or the `gitlab-rails` tools — they keep every related table in step. These queries only **read**, which is safe.
 
 ### 6.3 — Are all database migrations applied?
 
@@ -617,7 +617,7 @@ A GitLab backup has **two parts** that you must take and keep together:
 | Data backup | `sudo gitlab-backup create` | Database, repositories, uploads, CI artifacts. |
 | Config backup | `sudo gitlab-ctl backup-etc` | `/etc/gitlab`: `gitlab.rb` and, crucially, `gitlab-secrets.json`. |
 
-The data backup **does not** include `/etc/gitlab`. Without `gitlab-secrets.json`, a restored backup cannot read its own encrypted data. This catches people out: keep both.
+The data backup **does not** include `/etc/gitlab`. Without `gitlab-secrets.json`, a restored backup cannot read its own encrypted data. Many people forget this. Always keep both parts together.
 
 ### 7.1 — Take the data backup
 
@@ -662,7 +662,7 @@ A backup on the same disk as GitLab is lost if the disk is lost. Copy it to your
    sudo sh -c 'cp /var/opt/gitlab/backups/*_gitlab_backup.tar /home/latihan/'
    sudo chown latihan:latihan /home/latihan/*_gitlab_backup.tar
    ```
-   The `sh -c '…'` matters: only root can look inside the backups folder, so the `*` must be expanded by root, not by you.
+   The `sh -c '…'` matters: only root can look inside the backups folder, so the `*` (all backup files) must be read by root, not by you.
 2. In **PowerShell on your laptop** (not in the SSH session), copy it down:
    ```powershell
    scp latihan@192.168.56.10:/home/latihan/*_gitlab_backup.tar .
