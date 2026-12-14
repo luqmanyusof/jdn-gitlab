@@ -121,7 +121,9 @@ A snapshot is a saved copy of the whole VM. If a lab goes wrong today, you go ba
 20. Under **New branch**, replace the suggested name with `practice/other`.
 21. Make sure **Create a merge request for this change** is ticked, and select **Commit changes**.
 22. On the `New merge request` form, leave `Assignee` and `Reviewer` empty (they show `Unassigned`), then select **Create merge request**.
-23. On the MR page, select **Merge**. If the page still says GitLab is checking the MR, wait a few seconds, refresh the page (press **F5**), then select **Merge**. Do not go on until the page shows `Merged`: `main` now has the `app.js` change.
+23. On the MR page, select **Merge**. Wait until the page shows `Merged`: `main` now has the `app.js` change.
+
+    > **Merge does nothing?** GitLab is still checking the new MR. Wait a few seconds, press **F5**, and select **Merge** again.
 
 **Back to the first MR**
 
@@ -137,7 +139,9 @@ A snapshot is a saved copy of the whole VM. If a lab goes wrong today, you go ba
 27. At the end of that same line, select the blue link **Rebase source branch**. It is a link, not a button.
 28. In the dialog, select **Rebase**. GitLab says `Scheduled a rebase of branch practice/behind`: it replays `aminah`'s commit on top of the newest `main`.
 29. Wait a few seconds, then refresh the page (press **F5**). The `commits behind` line is gone.
-30. Select **Merge**. If the button says **Set to auto-merge** instead, refresh the page again first.
+30. Select **Merge**.
+
+> **The button says `Set to auto-merge`?** Straight after a rebase or a conflict fix, GitLab is still checking the MR. Refresh the page and the button changes back to **Merge**.
 
 > **Rebase or merge `main` in?** Both bring a branch up to date. Rebase keeps the history in a straight line and is safe on a branch only one person uses. Never rebase a branch other people are also working on.
 
@@ -268,10 +272,9 @@ The script `scripts/deploy.sh`, already in the project, copies the build into `r
 **Write the file**
 
 6. In the left sidebar, select **Build** > **Pipeline editor**.
-7. Look at the branch selector at the top of the page. It must show `ci/pipeline`. If it shows `main`, select it and choose **ci/pipeline**.
-8. GitLab says `Get up and running with GitLab CI/CD`. On the `Write your own` card, select **Start building**. An editor opens with an example file.
-9. Click inside the editor, press **Ctrl+A** to select all the example text, and press **Delete**.
-10. Paste this in its place:
+7. The page says `Get up and running with GitLab CI/CD`. On the `Write your own` card, select **Start building**. An editor opens with an example file.
+8. Click inside the editor, press **Ctrl+A** to select all the example text, and press **Delete**.
+9. Paste this in its place:
 
     ```yaml
     stages:
@@ -346,15 +349,17 @@ The script `scripts/deploy.sh`, already in the project, copies the build into `r
     | `when: manual` | Wait until a person selects **Run**. |
     | `release:` | Create a GitLab release named after the tag. |
 
-11. Above the editor, GitLab shows `Pipeline syntax is correct.` Spaces at the start of a line matter in this file; if GitLab shows a red message instead, check the indentation against the block above.
+10. Above the editor, GitLab shows `Pipeline syntax is correct.`
+
+    > **A red message instead?** Spaces at the start of a line matter in this file. Compare the indentation with the block above.
 
     ![The Pipeline editor with valid syntax](img/day2/02-02-ci-valid.png)
 
 **Commit it**
 
-12. Scroll below the editor. In **Commit message**, type `Add CI pipeline`.
-13. Check that **Branch** shows `ci/pipeline`.
-14. Select **Commit changes**.
+11. Scroll below the editor. In **Commit message**, type `Add CI pipeline`.
+12. Check that **Branch** shows `ci/pipeline`.
+13. Select **Commit changes**.
 
 > **Never put a password or token in this file.** Everyone who can read the project can read it. GitLab keeps secrets in **Settings** > **CI/CD** > **Variables** instead, and can mask them so job logs show `[MASKED]`.
 
@@ -363,7 +368,7 @@ The script `scripts/deploy.sh`, already in the project, copies the build into `r
 `v1.0.1` was tagged on Day 1, before the pipeline existed, so no pipeline ever deployed it. This MR also raises the version to `1.0.2`: the first version the pipeline takes all the way to production.
 
 1. In the left sidebar, select **Code** > **Repository**.
-2. Select the branch selector above the files (it shows `main`) and choose **ci/pipeline**.
+2. Select the branch selector above the files and choose **ci/pipeline**.
 3. In the file list, select **VERSION**.
 4. Select **Edit** > **Edit single file**.
 5. Change `1.0.1` to `1.0.2`. The file holds only this one line.
@@ -381,9 +386,7 @@ The script `scripts/deploy.sh`, already in the project, copies the build into `r
 
    ![The MR with its branch pipeline passed](img/day2/02-03-mr-pipeline-passed.png)
 
-6. Select **Merge**. If the button says **Set to auto-merge**, the pipeline is still running: select it, and GitLab merges by itself when the pipeline passes.
-
-   ![Set to auto-merge while the pipeline runs](img/day2/04-01-auto-merge.png)
+6. Select **Merge**.
 
 > **Keyboard shortcuts:** GitLab reacts to single keys when no text field is selected (for example `i` opens a new issue). Always click into a field before you type.
 
@@ -503,7 +506,7 @@ There is only one production deploy so far, so there is nothing to roll back to 
 **The version, on the same branch**
 
 10. In the left sidebar, select **Code** > **Repository**.
-11. Select the branch selector (it shows `main`) and choose **feature/complaint-date**.
+11. Select the branch selector above the files and choose **feature/complaint-date**.
 12. Select **VERSION**, then **Edit** > **Edit single file**.
 13. Change `1.0.2` to `1.1.0`.
 14. Select **Commit changes**. In **Commit message**, type `Bump version to 1.1.0`.
@@ -514,7 +517,7 @@ There is only one production deploy so far, so there is nothing to roll back to 
 16. In the left sidebar, select **Code** > **Merge requests**, then **Add complaint date field**.
 17. Select the **Changes** tab. It shows two files: `index.html` and `VERSION`.
 18. Select the **Overview** tab. Wait until it shows `Pipeline #… passed`.
-19. Select **Merge**. If the button says **Set to auto-merge**, select it: GitLab merges when the pipeline passes.
+19. Select **Merge**.
 
 **Check staging**
 
@@ -572,7 +575,7 @@ There is only one production deploy so far, so there is nothing to roll back to 
 *The version, on the same branch*
 
 10. In the left sidebar, select **Code** > **Repository**.
-11. Select the branch selector (it shows `main`) and choose **hotfix/require-date**.
+11. Select the branch selector above the files and choose **hotfix/require-date**.
 12. Select **VERSION**, then **Edit** > **Edit single file**.
 13. Change `1.1.0` to `1.1.1`.
 14. Select **Commit changes**. In **Commit message**, type `Bump version to 1.1.1`.
@@ -581,7 +584,7 @@ There is only one production deploy so far, so there is nothing to roll back to 
 *Merge, tag and deploy*
 
 16. In the left sidebar, select **Code** > **Merge requests**, then **Require complaint date**.
-17. Wait until it shows `Pipeline #… passed`, then select **Merge**. If the button says **Set to auto-merge**, select it.
+17. Wait until it shows `Pipeline #… passed`, then select **Merge**.
 18. In the left sidebar, select **Build** > **Pipelines**. Wait until the top row, on `main`, shows `Passed`.
 19. In the left sidebar, select **Code** > **Tags**, then **New tag**.
 20. In **Tag name**, type `v1.1.1`. Leave **Create from** as `main`. In **Message**, type `Release 1.1.1`. Select **Create tag**.

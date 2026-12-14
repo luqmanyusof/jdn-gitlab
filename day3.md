@@ -574,7 +574,7 @@ Users asked for a new complaint category, `Perkakasan` (hardware). `aminah` does
 **Add the category in `index.html`**
 
 6. In the left sidebar, select **Code** > **Repository**.
-7. Look at the branch selector above the files. If it shows `main`, select it and choose **feature/hardware-category**.
+7. Select the branch selector above the files and choose **feature/hardware-category**.
 8. In the file list, select **index.html**, then **Edit** > **Edit single file**.
 9. Find this line (about line 33):
    ```html
@@ -590,7 +590,7 @@ Users asked for a new complaint category, `Perkakasan` (hardware). `aminah` does
 
 **Raise the version in `VERSION`**
 
-14. In the left sidebar, select **Code** > **Repository**. Check that the branch selector shows `feature/hardware-category`; if it shows `main`, choose **feature/hardware-category**.
+14. In the left sidebar, select **Code** > **Repository**. Select the branch selector and choose **feature/hardware-category**.
 15. Select **VERSION**, then **Edit** > **Edit single file**.
 16. Replace the version in the file with `1.2.0`.
 17. Select **Commit changes**. In **Commit message**, type `Bump version to 1.2.0`.
@@ -598,7 +598,7 @@ Users asked for a new complaint category, `Perkakasan` (hardware). `aminah` does
 
 **Add the entry in `CHANGELOG.md`**
 
-19. In the left sidebar, select **Code** > **Repository**. Check the branch selector shows `feature/hardware-category`.
+19. In the left sidebar, select **Code** > **Repository**. Select the branch selector and choose **feature/hardware-category**.
 20. Select **CHANGELOG.md**, then **Edit** > **Edit single file**.
 21. Find the newest entry: the first line that starts with `## [`.
 22. Click just before the `#` at the start of that line, and paste:
@@ -616,7 +616,7 @@ Users asked for a new complaint category, `Perkakasan` (hardware). `aminah` does
 28. On the `New merge request` form, leave `Assignee` and `Reviewer` empty (they show `Unassigned`), then select **Create merge request**.
 29. Select the **Changes** tab. It shows three files: `index.html`, `VERSION` and `CHANGELOG.md`.
 30. Select the **Overview** tab. Wait until it shows `Pipeline #… passed`.
-31. Select **Merge**. If the button says **Set to auto-merge**, select it: GitLab merges when the pipeline passes.
+31. Select **Merge**.
 
 **Check staging**
 

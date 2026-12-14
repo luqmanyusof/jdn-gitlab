@@ -49,8 +49,10 @@ Your laptop talks to the lab VM on a private network that only the two of them s
 ### Check the VM's network setting
 
 1. Select **gitlab-lab**, then **Settings** > **Network**.
-2. Select the **Adapter 2** tab. It must show `Attached to: Host-only Adapter` and `Name: VirtualBox Host-Only Ethernet Adapter`. If the name is empty, choose it from the list.
+2. Select the **Adapter 2** tab. It shows `Attached to: Host-only Adapter` and `Name: VirtualBox Host-Only Ethernet Adapter`.
 3. Select **OK**.
+
+> **`Name` is empty?** Select the **Name** list and choose **VirtualBox Host-Only Ethernet Adapter**, then select **OK**.
 
 > **Do not start the VM yet.** You take a snapshot first, in Topic 1. Keep the `.ova` until the course is over, in case you need to import again.
 
@@ -377,7 +379,10 @@ First look at the time GitLab shows now, so you can compare it afterwards.
    ```bash
    sudo gitlab-ctl status
    ```
-4. In the browser, refresh the `Administrator` page: press **F5**. If you see error `502`, GitLab is still restarting: wait a minute and refresh again.
+4. In the browser, refresh the `Administrator` page: press **F5**.
+
+   > **Error `502`?** GitLab is still restarting. Wait a minute and press **F5** again.
+
 5. Look at `Current sign-in at` again. It is the same sign-in, but now shown 8 hours later, for example `Dec 14, 2026 9:05am`, and it matches your laptop clock.
 
 | Command | When to use it |
@@ -458,7 +463,7 @@ Anyone who can open the sign-in page can create an account until you turn this o
 ### 5.3 — Check that new projects are private by default
 
 1. On the same page, expand **Visibility and access controls**.
-2. Under `Default project visibility`, check that `Private` is selected. GitLab 19 already chooses it; if yours shows something else, select **Private** and then **Save changes** at the bottom of that section.
+2. Under `Default project visibility`, `Private` is already selected: GitLab 19 chooses it by default. Leave it.
 
 ### 5.4 — System information and background migrations
 
