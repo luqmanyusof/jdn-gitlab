@@ -552,50 +552,6 @@ There is only one production deploy so far, so there is nothing to roll back to 
 
 **Checkpoint ✅** Port 8082 shows `1.0.2` after the rollback; **Deploy** > **Releases** lists `v1.0.2` and `v1.1.0`; the production **Deployment history** shows three deploys.
 
-**Extra, if you finish early: fix forward as v1.1.1.** The real problem: the form can be sent without a date.
-
-*The fix, on the branch `hotfix/require-date`*
-
-1. In the left sidebar, select **Code** > **Repository**. The branch selector shows `main`.
-2. Select **app.js**, then **Edit** > **Edit single file**.
-3. Find this line (about line 18):
-   ```javascript
-     var wajib = ['nama', 'emel', 'kategori', 'aduan'];
-   ```
-4. Add `'tarikh'` after `'emel'`, so the line reads:
-   ```javascript
-     var wajib = ['nama', 'emel', 'tarikh', 'kategori', 'aduan'];
-   ```
-5. Select **Commit changes**.
-6. In **Commit message**, type `Require complaint date`.
-7. Under **New branch**, replace the suggested name with `hotfix/require-date`.
-8. Make sure **Create a merge request for this change** is ticked, and select **Commit changes**.
-9. On the `New merge request` form, leave `Assignee` and `Reviewer` empty (they show `Unassigned`), then select **Create merge request**. Do not select **Merge** yet: the version change comes first.
-
-*The version, on the same branch*
-
-10. In the left sidebar, select **Code** > **Repository**.
-11. Select the branch selector above the files and choose **hotfix/require-date**.
-12. Select **VERSION**, then **Edit** > **Edit single file**.
-13. Change `1.1.0` to `1.1.1`.
-14. Select **Commit changes**. In **Commit message**, type `Bump version to 1.1.1`.
-15. Keep `Commit to the current hotfix/require-date branch`. Select **Commit changes**.
-
-*Merge, tag and deploy*
-
-16. In the left sidebar, select **Code** > **Merge requests**, then **Require complaint date**.
-17. Wait until it shows `Pipeline #… passed`, then select **Merge**.
-18. In the left sidebar, select **Build** > **Pipelines**. Wait until the top row, on `main`, shows `Passed`.
-19. In the left sidebar, select **Code** > **Tags**, then **New tag**.
-20. In **Tag name**, type `v1.1.1`. Leave **Create from** as `main`. In **Message**, type `Release 1.1.1`. Select **Create tag**.
-21. In the left sidebar, select **Build** > **Pipelines**. Select the status badge of the top row, the tag `v1.1.1`.
-22. Wait until the pipeline shows `Blocked` (refresh the page to see it). On the `deploy_production` job, select **Run** (▶).
-23. When `deploy_production` has passed, refresh the production tab `http://192.168.56.10:8082`. It shows `Versi 1.1.1`.
-
-*Test the fix*
-
-24. On port 8082, fill in every field except `Tarikh aduan`, then select **Hantar aduan**. The form says `Sila lengkapkan semua ruangan.`
-
 ---
 
 ## Topic 5 — Inside GitLab's database (PostgreSQL)
@@ -896,7 +852,7 @@ Deleting a project in GitLab takes two steps. The first only schedules it for de
 
 - A pipeline (`.gitlab-ci.yml` on `main`) that runs `test` and `build` on every change, deploys `main` to staging automatically, and deploys `v…` tags to production by hand.
 - A rebased branch and a resolved merge conflict in the project history.
-- Staging (port 8081) on `1.1.0`, and production (port 8082) rolled back to `1.0.2` (or on `1.1.1` if you did the extra).
+- Staging (port 8081) on `1.1.0`, and production (port 8082) rolled back to `1.0.2`.
 - Releases `v1.0.2` and `v1.1.0`, made by the pipeline.
 - A full backup and a config backup taken, a backup copied to your laptop, and a restore done after a real deletion.
 
