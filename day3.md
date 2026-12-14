@@ -612,7 +612,7 @@ Users asked for a new complaint category, `Perkakasan` (hardware). `aminah` does
 
 26. In the left sidebar, select **Code** > **Merge requests**.
 27. In the banner `You pushed to feature/hardware-category`, select **Create merge request**.
-28. On the `New merge request` form, select **Create merge request**.
+28. On the `New merge request` form, leave `Assignee` and `Reviewer` empty (they show `Unassigned`), then select **Create merge request**.
 29. Select the **Changes** tab. It shows three files: `index.html`, `VERSION` and `CHANGELOG.md`.
 30. Select the **Overview** tab. Wait until it shows `Pipeline #… passed`.
 31. Select **Merge**. If the button says **Set to auto-merge**, select it: GitLab merges when the pipeline passes.

@@ -101,7 +101,7 @@ A snapshot is a saved copy of the whole VM. If a lab goes wrong today, you go ba
 8. Under **New branch**, replace the suggested name with `practice/behind`.
 9. Make sure **Create a merge request for this change** is ticked.
 10. Select **Commit changes**. GitLab opens the `New merge request` form.
-11. Select **Create merge request**. The MR page opens.
+11. On the form, leave `Assignee` and `Reviewer` empty (they show `Unassigned`): today `aminah` works alone, so nobody else is asked to review. Select **Create merge request**. The MR page opens.
 12. Do not select **Merge** on this MR. Leave it open; you come back to it in step 25.
 
 **Second change: `app.js`, on the branch `practice/other` (merge it straight away)**
@@ -118,7 +118,7 @@ A snapshot is a saved copy of the whole VM. If a lab goes wrong today, you go ba
 19. In **Commit message**, type `Add comment to app.js`.
 20. Under **New branch**, replace the suggested name with `practice/other`.
 21. Make sure **Create a merge request for this change** is ticked, and select **Commit changes**.
-22. On the `New merge request` form, select **Create merge request**.
+22. On the `New merge request` form, leave `Assignee` and `Reviewer` empty (they show `Unassigned`), then select **Create merge request**.
 23. On the MR page, select **Merge**. The page shows `Merged`. `main` now has the `app.js` change.
 
 **Back to the first MR**
@@ -157,7 +157,7 @@ Two people changed the same line in two branches. GitLab merges the first one, b
 7. In **Commit message**, type `Change subtitle (A)`.
 8. Under **New branch**, replace the suggested name with `practice/title-a`.
 9. Make sure **Create a merge request for this change** is ticked, and select **Commit changes**.
-10. On the `New merge request` form, select **Create merge request**.
+10. On the `New merge request` form, leave `Assignee` and `Reviewer` empty (they show `Unassigned`), then select **Create merge request**.
 11. Do not merge yet.
 
 **Change B: the same line, on the branch `practice/title-b`**
@@ -174,7 +174,7 @@ Now `aminah` plays a second person, who starts from `main` too. `main` still has
 16. In **Commit message**, type `Change subtitle (B)`.
 17. Under **New branch**, replace the suggested name with `practice/title-b`.
 18. Make sure **Create a merge request for this change** is ticked, and select **Commit changes**.
-19. On the `New merge request` form, select **Create merge request**.
+19. On the `New merge request` form, leave `Assignee` and `Reviewer` empty (they show `Unassigned`), then select **Create merge request**.
 
 **Merge A, then try B**
 
@@ -217,7 +217,7 @@ A merged change turns out to be wrong. `aminah` does not delete history; she add
    ![The Revert dialog](img/day2/01-04-revert-dialog.png)
 
 6. Select **Revert**. GitLab opens a `New merge request` form titled `Revert "Merge branch 'practice/title-b' into 'main'"`.
-7. Select **Create merge request**.
+7. Leave `Assignee` and `Reviewer` empty (they show `Unassigned`), then select **Create merge request**.
 8. On the MR page, select **Merge**.
 9. In the left sidebar, select **Code** > **Repository**, then **index.html**. Line 12 is back to `Bahagian Aduan`, the version from before MR B.
 
@@ -320,7 +320,7 @@ Until now, every check was done by a person. A pipeline lets the server do it. `
 1. In the left sidebar, select **Code** > **Merge requests**.
 2. A banner says `You pushed to ci/pipeline`. In the banner, select **Create merge request**.
 3. On the `New merge request` form, leave `Delete source branch when merge request is accepted` ticked.
-4. Select **Create merge request**. The MR page opens.
+4. Leave `Assignee` and `Reviewer` empty (they show `Unassigned`), then select **Create merge request**. The MR page opens.
 5. The MR runs a pipeline on the branch first. Wait until it shows `Pipeline #… passed` (1–2 minutes).
 
    ![The MR with its branch pipeline passed](img/day2/02-03-mr-pipeline-passed.png)
@@ -464,7 +464,7 @@ A pipeline often needs a token or password. It must never be written in `.gitlab
 11. Select **Commit changes**.
 12. In the left sidebar, select **Code** > **Merge requests**.
 13. In the banner `You pushed to ci/staging`, select **Create merge request**.
-14. On the form, select **Create merge request**.
+14. On the form, leave `Assignee` and `Reviewer` empty (they show `Unassigned`), then select **Create merge request**.
 15. Wait until the MR shows `Pipeline #… passed`.
 16. Select **Merge**.
 
@@ -573,7 +573,7 @@ The rule for production: only a `v…` tag deploys there, and a person must pres
 
 21. In the left sidebar, select **Code** > **Merge requests**.
 22. In the banner `You pushed to ci/production`, select **Create merge request**.
-23. On the form, select **Create merge request**.
+23. On the form, leave `Assignee` and `Reviewer` empty (they show `Unassigned`), then select **Create merge request**.
 24. If the pipeline is still running, the button reads **Set to auto-merge**: select it, and GitLab merges by itself when the pipeline passes. If the pipeline has already passed, select **Merge**.
 
     ![Set to auto-merge while the pipeline runs](img/day2/04-01-auto-merge.png)
@@ -654,7 +654,7 @@ There is only one production deploy so far, so there is nothing to roll back to 
 6. In **Commit message**, type `Add complaint date field`.
 7. Under **New branch**, replace the suggested name with `feature/complaint-date`.
 8. Make sure **Create a merge request for this change** is ticked, and select **Commit changes**.
-9. On the `New merge request` form, select **Create merge request**. Do not merge yet: the version comes first.
+9. On the `New merge request` form, leave `Assignee` and `Reviewer` empty (they show `Unassigned`), then select **Create merge request**. Do not merge yet: the version comes first.
 
 **The version, on the same branch**
 
@@ -711,7 +711,7 @@ There is only one production deploy so far, so there is nothing to roll back to 
    ```javascript
      var wajib = ['nama', 'emel', 'tarikh', 'kategori', 'aduan'];
    ```
-3. **Commit changes**: message `Require complaint date`, **New branch** `hotfix/require-date`, **Create a merge request for this change** ticked, then **Commit changes** and **Create merge request**.
+3. **Commit changes**: message `Require complaint date`, **New branch** `hotfix/require-date`, **Create a merge request for this change** ticked, then **Commit changes**; on the form leave `Assignee` and `Reviewer` empty and select **Create merge request**.
 4. In **Code** > **Repository**, switch the branch selector to **hotfix/require-date**. Edit **VERSION** to `1.1.1` and commit to the current branch.
 5. Merge the MR, create the tag `v1.1.1` from `main`, and **Run** `deploy_production` in its pipeline.
 6. On port 8082, fill in every field except the date and select **Hantar aduan**: it now says `Sila lengkapkan semua ruangan.`
