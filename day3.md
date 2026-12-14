@@ -159,7 +159,7 @@ The backup name ends in `_19.4.11`. It can only be restored into 19.4.11, so it 
 
    ![Broadcast message banner warning about the upgrade](img/day3/01-03-broadcast-message.png)
 9. Sign in as `aminah` in a private browser window: she sees the banner too.
-10. There is no upgrade today, so remove the message. As `root`, in **Admin** > **Messages**, in the `Actions` column of the message, select **Delete** (the bin icon). GitLab asks `Do you really want to delete this broadcast message?`: select **Delete message**.
+10. There is no upgrade today, so remove the message. Go back to the normal window, where `root` is still in the Admin area. In the left sidebar, select **Messages**. In the `Actions` column of the message, select **Delete** (the bin icon). GitLab asks `Do you really want to delete this broadcast message?`: select **Delete message**.
 
 ### 1.6 — What the upgrade itself looks like (concept)
 
@@ -192,7 +192,7 @@ On your own server, after 1.1–1.5, the upgrade to the next stop is:
 
 ### 2.1 — Create a runner in GitLab
 
-1. Open the project `jdn/aplikasi/sistem-aduan`. In the left sidebar, select **Settings** > **CI/CD**.
+1. Open `http://192.168.56.10/jdn/aplikasi/sistem-aduan`. In the left sidebar, select **Settings** > **CI/CD**.
 2. Next to **Runners**, select **Expand**. Under `Available Runners` there are four tabs: `Assigned project runners` (empty: `This project does not have any project runners yet`), `Other available project runners`, `Group` and `Instance`. Select **Instance**: `runner-lab-1` is there. It serves every project on this GitLab.
 
    > **`Something went wrong while fetching runner data`?** GitLab has only just started. Wait a minute and refresh the page.
@@ -328,7 +328,7 @@ You pause a runner when you need to work on its server: it stops taking new jobs
 
 Job artifacts (the builds your pipelines keep) grow quietly. Check how long GitLab keeps them.
 
-1. In GitLab, select **Admin** > **Settings** > **CI/CD**.
+1. As `root`, in the upper-right corner, select **Admin**. In the left sidebar, select **Settings** > **CI/CD**.
 2. Next to **Continuous Integration and Deployment**, select **Expand**.
 3. Scroll to `Default artifacts expiration`. It shows `30 days`. The `sistem-aduan` pipeline sets its own `expire_in: 1 week`, which overrides the 30 days for its own jobs.
 4. Below it, `Keep the latest artifacts for all jobs in the latest successful pipelines` is ticked: the newest successful pipeline of each project keeps its artifacts forever. Leave both as they are.
@@ -386,7 +386,11 @@ The trainer's script breaks one thing at a time. It tells you only that somethin
    ```bash
    sudo /opt/lab/fault.sh 1
    ```
-2. As `aminah`, open the project, then **Build** > **Pipelines** > **New pipeline** > **New pipeline**.
+2. As `aminah`, start a new pipeline:
+   - Open `http://192.168.56.10/jdn/aplikasi/sistem-aduan`.
+   - In the left sidebar, select **Build** > **Pipelines**.
+   - In the upper-right corner, select **New pipeline**. A form opens with the branch `main`.
+   - At the bottom of the form, select **New pipeline**.
 3. The symptom: the pipeline stays `Pending`. Select the `test` job: `This job has not started yet` and `This job is in pending state and is waiting to be picked by a runner`.
 
    ![test job page: This job has not started yet](img/day3/04-01-job-pending.png)
@@ -414,7 +418,10 @@ The trainer's script breaks one thing at a time. It tells you only that somethin
    ```bash
    sudo /opt/lab/fault.sh 2
    ```
-2. As `aminah`, open **Build** > **Pipelines**. Open the pipeline whose ref is the tag `v1.1.0`, and select its `deploy_production` job. It shows `Passed` from Day 2.
+2. As `aminah`, find the Day 2 production deploy of `v1.1.0`:
+   - In the left sidebar, select **Build** > **Pipelines**.
+   - Find the row whose branch or tag column shows `v1.1.0` (scroll down if needed). Select its status badge.
+   - Select the **deploy_production** job. It shows `Passed` from Day 2.
 3. Deploy it again: in the upper-right corner, select **Retry** (the circular arrows).
 4. The symptom: after a minute the job shows `Failed` and `The deployment of this job to production did not succeed.` The end of the log:
    ```text
@@ -480,7 +487,7 @@ The trainer's script breaks one thing at a time. It tells you only that somethin
    ```
    > **This one takes 5–10 minutes** and prints nothing until it is done. Leave it running, and read 4.5 while you wait.
 2. The symptom: `farid` reports he cannot sign in. When he tries, GitLab says `Your account has been blocked. Please contact your GitLab administrator if you think this is an error.`
-3. Look: as `root`, select **Admin** > **Users**. In the search box, type `farid` and press **Enter**. Under his name, `farid@jdn.lab` has a red `Blocked` label.
+3. Look: as `root`, in the upper-right corner, select **Admin**. In the left sidebar, select **Instance overview** > **Users**. In the search box, type `farid` and press **Enter**. Under his name, `farid@jdn.lab` has a red `Blocked` label.
 
    ![farid shown as Blocked in the Admin users list](img/day3/04-04-user-blocked.png)
 4. Fix: on the right of `farid`'s row, select the menu icon (⋮), then **Unblock**. GitLab asks `Unblock user Farid?`: select **Unblock**.
@@ -553,24 +560,79 @@ The trainer's script breaks one thing at a time. It tells you only that somethin
 
 ### 5.1 — Release v1.2.0
 
-Users asked for a new complaint category, `Perkakasan` (hardware). As `aminah`, do the whole release, as on Day 2:
+Users asked for a new complaint category, `Perkakasan` (hardware). `aminah` does the whole release, the same way as on Day 2.
 
-1. Create a branch `feature/hardware-category` from `main`.
-2. In `index.html`, below the `Akaun` option, add:
+**Make the branch**
+
+1. As `aminah`, open `http://192.168.56.10/jdn/aplikasi/sistem-aduan`.
+2. In the left sidebar, select **Code** > **Branches**.
+3. Select **New branch**.
+4. In **Branch name**, type `feature/hardware-category`. Leave **Create from** as `main`.
+5. Select **Create branch**.
+
+**Add the category in `index.html`**
+
+6. In the left sidebar, select **Code** > **Repository**.
+7. Look at the branch selector above the files. If it shows `main`, select it and choose **feature/hardware-category**.
+8. In the file list, select **index.html**, then **Edit** > **Edit single file**.
+9. Find this line (about line 33):
    ```html
-           <option value="perkakasan">Perkakasan</option>
+           <option value="akaun">Akaun</option>
    ```
-3. In `VERSION`, change the version to `1.2.0`.
-4. In `CHANGELOG.md`, add this line above the newest entry (the first line that starts with `## [`), with an empty line after it:
-   ```markdown
-   ## [1.2.0] - Kategori Perkakasan
-   ```
-5. Open a merge request, wait for the pipeline to pass, and merge it.
-6. Check staging: `http://192.168.56.10:8081` shows version `1.2.0` and the new category.
-7. Create the tag `v1.2.0` on `main`, then **Run** `deploy_production` in its pipeline.
-8. Check production: `http://192.168.56.10:8082` shows `1.2.0`. **Deploy** > **Releases** lists `v1.2.0`.
+10. Click at the end of that line, press **Enter**, and paste:
+    ```html
+            <option value="perkakasan">Perkakasan</option>
+    ```
+11. Select **Commit changes**.
+12. In **Commit message**, type `Add Perkakasan category`.
+13. Keep `Commit to the current feature/hardware-category branch`. Select **Commit changes**.
 
-   ![Releases list with v1.2.0 at the top](img/day3/05-01-release-v1-2-0.png)
+**Raise the version in `VERSION`**
+
+14. In the left sidebar, select **Code** > **Repository**. Check that the branch selector shows `feature/hardware-category`; if it shows `main`, choose **feature/hardware-category**.
+15. Select **VERSION**, then **Edit** > **Edit single file**.
+16. Replace the version in the file with `1.2.0`.
+17. Select **Commit changes**. In **Commit message**, type `Bump version to 1.2.0`.
+18. Keep `Commit to the current feature/hardware-category branch`. Select **Commit changes**.
+
+**Add the entry in `CHANGELOG.md`**
+
+19. In the left sidebar, select **Code** > **Repository**. Check the branch selector shows `feature/hardware-category`.
+20. Select **CHANGELOG.md**, then **Edit** > **Edit single file**.
+21. Find the newest entry: the first line that starts with `## [`.
+22. Click just before the `#` at the start of that line, and paste:
+    ```markdown
+    ## [1.2.0] - Kategori Perkakasan
+    ```
+23. Press **Enter** twice. The old entry moves down, with an empty line between the two.
+24. Select **Commit changes**. In **Commit message**, type `Update changelog for 1.2.0`.
+25. Keep `Commit to the current feature/hardware-category branch`. Select **Commit changes**.
+
+**Open the merge request and merge**
+
+26. In the left sidebar, select **Code** > **Merge requests**.
+27. In the banner `You pushed to feature/hardware-category`, select **Create merge request**.
+28. On the `New merge request` form, select **Create merge request**.
+29. Select the **Changes** tab. It shows three files: `index.html`, `VERSION` and `CHANGELOG.md`.
+30. Select the **Overview** tab. Wait until it shows `Pipeline #… passed`.
+31. Select **Merge**. If the button says **Set to auto-merge**, select it: GitLab merges when the pipeline passes.
+
+**Check staging**
+
+32. In the left sidebar, select **Build** > **Pipelines**. Wait until the top row, on `main`, shows `Passed`.
+33. Open a new browser tab and go to `http://192.168.56.10:8081`. The footer shows `Versi 1.2.0`, and the `Kategori` list has `Perkakasan`.
+
+**Tag and deploy to production**
+
+34. Go back to the GitLab tab. In the left sidebar, select **Code** > **Tags**, then **New tag**.
+35. In **Tag name**, type `v1.2.0`. Leave **Create from** as `main`. In **Message**, type `Release 1.2.0`.
+36. Select **Create tag**.
+37. In the left sidebar, select **Build** > **Pipelines**. Select the status badge of the top row, the tag `v1.2.0`.
+38. Wait until the pipeline shows `Blocked`. On the `deploy_production` job, select **Run** (▶).
+39. When `deploy_production` has passed, open `http://192.168.56.10:8082` in a browser tab. Production shows `Versi 1.2.0`.
+40. In GitLab, in the left sidebar, select **Deploy** > **Releases**. `v1.2.0` is at the top.
+
+    ![Releases list with v1.2.0 at the top](img/day3/05-01-release-v1-2-0.png)
 
 ### 5.2 — The disaster
 
@@ -608,7 +670,7 @@ That gap is the RPO. Discuss in your group:
 - A nightly backup loses up to a day. Is that acceptable for your GitLab?
 - What else did you lose? (Production at port 8082 still runs `1.2.0`: the server's files were not part of the disaster, but GitLab no longer knows about that deploy.)
 
-To finish, re-create the release: repeat 5.1 steps 1–8. It goes faster the second time: on the lab VM the whole release took about 7 minutes. Look at the merge request number: it has the same number as the merge request that was lost (`!12` on the lab VM), because GitLab's counters came back from the backup too. **Deploy** > **Releases** lists `v1.2.0`, `v1.1.0` and `v1.0.2` again.
+To finish, re-create the release: repeat 5.1 from step 1 to step 40. It goes faster the second time: on the lab VM the whole release took about 7 minutes. Look at the merge request number: it has the same number as the merge request that was lost (`!12` on the lab VM), because GitLab's counters came back from the backup too. **Deploy** > **Releases** lists `v1.2.0`, `v1.1.0` and `v1.0.2` again.
 
 **Checkpoint ✅** The project is back from the backup, you can say why `v1.2.0` was missing, and `v1.2.0` is released again.
 
