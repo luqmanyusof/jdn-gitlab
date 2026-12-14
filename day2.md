@@ -1,6 +1,6 @@
 # Day 2 — CI/CD Releases, then Maintenance Begins
 
-> **Today you make the server do the work, then you learn to protect it:** you fix three everyday Git problems, build a pipeline that tests, builds and deploys `sistem-aduan` to staging and production, roll a bad release back, and in the afternoon you look inside the database, take a backup and restore from it.
+> **Today you make the server do the work, then you learn to protect it:** you fix two everyday Git problems, build a pipeline that tests, builds and deploys `sistem-aduan` to staging and production, roll a bad release back, and in the afternoon you look inside the database, take a backup and restore from it.
 > **Carry-over from Day 1:** GitLab 19.4.11 is running; users `aminah` (Maintainer), `farid`, `siti` (Developers), `kumar` (Reporter) are in the `jdn` group; project `jdn/aplikasi/sistem-aduan` has `main` protected (merge: Maintainers, push: No one) and tags `v*` protected; tags `v1.0.0` and `v1.0.1` exist; everyone signs in with `JDN@Lab26`.
 
 ## Before you start
@@ -27,7 +27,6 @@ New words in today's notes:
 | YAML | The plain-text format of the pipeline file `.gitlab-ci.yml`. Spaces at the start of a line matter. |
 | Merge conflict | Two branches changed the same line; a person must choose which version to keep. |
 | Rebase | Replay a branch's commits on top of the newest `main`, so the branch is up to date. |
-| Revert | A new commit that undoes an earlier one, without deleting history. |
 
 Lab sign-in details (they exist only inside the lab VM):
 
@@ -75,11 +74,11 @@ A snapshot is a saved copy of the whole VM. If a lab goes wrong today, you go ba
 
 ---
 
-## Topic 1 — Three everyday Git problems
+## Topic 1 — Two everyday Git problems
 
-**Goal:** meet three problems every team hits, and fix each one in GitLab: a branch that has fallen behind `main`, two changes to the same line, and a merge you need to undo.
+**Goal:** meet two problems every team hits, and fix each one in GitLab: a branch that has fallen behind `main`, and two changes to the same line.
 
-**Open:** GitLab as `aminah` in your normal window. In 1.1 and 1.3 `aminah` works alone: she makes each change on a branch and merges her own merge request (MR). In 1.2, `farid` and `siti` each make one change in a private window, and `aminah` merges.
+**Open:** GitLab as `aminah` in your normal window. In 1.1 `aminah` works alone: she makes each change on a branch and merges her own merge request (MR). In 1.2, `farid` and `siti` each make one change in a private window, and `aminah` merges.
 
 > **Nobody can commit straight to `main`** (Day 1, Topic 7). So every change today goes on a new branch, with an MR, and the MR brings it into `main`. The steps below spell this out every time.
 
@@ -222,45 +221,31 @@ On a real team, `siti` would usually resolve the conflict in her own MR. Here `a
 
 > **Why it happened:** both branches started from the same `main` and both changed one line. Whoever merges second must decide. Small branches that merge quickly have fewer conflicts.
 
-### 1.3 — Undo a merge with Revert
-
-A merged change turns out to be wrong. `aminah` does not delete history; she adds a new commit that does the opposite. GitLab writes that commit for her.
-
-1. In the left sidebar, select **Code** > **Merge requests**.
-2. Select the **Merged** tab.
-3. Select **Change subtitle (B)**.
-4. Find the box that starts `Merged by`. In it, select **Revert**. A dialog opens.
-5. Check the dialog: **Revert in branch** shows `main`, and `Start a new merge request with these changes` is ticked. Leave both.
-
-   ![The Revert dialog](img/day2/01-04-revert-dialog.png)
-
-6. Select **Revert**. GitLab opens a `New merge request` form titled `Revert "Merge branch 'practice/title-b' into 'main'"`.
-7. Leave `Assignee` and `Reviewer` empty (they show `Unassigned`), then select **Create merge request**.
-8. On the MR page, select **Merge**.
-9. In the left sidebar, select **Code** > **Repository**, then **index.html**. Line 12 is back to `Bahagian Aduan`, the version from before MR B.
-
-> **Revert, do not rewrite.** A revert is a normal commit, so everyone's copy of `main` stays valid and the history still shows what happened.
-
-**Checkpoint ✅** **Code** > **Merge requests** > **Merged** lists `Add comment to style.css` (rebased), `Change subtitle (A)` by `farid`, `Change subtitle (B)` by `siti` (conflict resolved) and its `Revert` MR.
+**Checkpoint ✅** **Code** > **Merge requests** > **Merged** lists `Add comment to style.css` (rebased), `Change subtitle (A)` by `farid`, `Change subtitle (B)` by `siti` (conflict resolved).
 
 ---
 
-## Topic 2 — CI/CD fundamentals
+## Topic 2 — Your first pipeline
 
-**Goal:** add a pipeline that tests and builds `sistem-aduan` on every change, and watch it run.
+**Goal:** add one pipeline file that tests and builds `sistem-aduan` on every change and deploys `main` to the staging server by itself, then watch it run.
 
 **Waiting time:** about 1–2 minutes for each pipeline run. From here on you wait for one in almost every topic.
 
-**Open:** GitLab as `aminah`, on the project `http://192.168.56.10/jdn/aplikasi/sistem-aduan`.
+**Open:** GitLab as `aminah` in your normal window, on `http://192.168.56.10/jdn/aplikasi/sistem-aduan`; a second browser tab for the staging site.
 
-Until now, every check was done by a person. A pipeline lets the server do it. `aminah` describes the work once, in a file named `.gitlab-ci.yml` at the top of the project, and GitLab runs it on every push. The jobs run on this VM's own runner, `runner-lab-1`, which was set up for you.
+Until now, every check was done by a person. A pipeline lets the server do it. `aminah` writes the work down once, in a file named `.gitlab-ci.yml` at the top of the project, and GitLab runs it on every push. The jobs run on this VM's own runner, `runner-lab-1`, which was set up for you.
 
-| Stage | Job | What it does | Added in |
+The file you paste in 2.2 has five jobs:
+
+| Stage | Job | Runs when | What it does |
 |---|---|---|---|
-| `test` | `test` | Runs `tests/check.sh`: the files exist, `VERSION` has the right shape, the form fields are there. | Topic 2 |
-| `build` | `build` | Makes a `build/` folder and packs it into `sistem-aduan-<version>.tar.gz`. | Topic 2 |
-| `deploy` | `deploy_staging` | Copies the build to the staging server. | Topic 3 |
-| `deploy` | `deploy_production`, `release` | Copies a tagged version to production, and creates a GitLab release. | Topic 4 |
+| `test` | `test` | every push | Runs `tests/check.sh`: the files exist, `VERSION` has the right shape, the form fields are there. |
+| `build` | `build` | every push | Packs the app into `sistem-aduan-<version>.tar.gz`. |
+| `deploy` | `deploy_staging` | every change on `main`, by itself | Copies the build to staging, `http://192.168.56.10:8081`. |
+| `deploy` | `deploy_production` | a `v…` tag, when a person selects **Run** | Copies the build to production, `http://192.168.56.10:8082`. |
+| `deploy` | `release` | a `v…` tag, by itself | Creates a GitLab release named after the tag. |
+
+The script `scripts/deploy.sh`, already in the project, copies the build into `releases/<version>` on the server and points a `current` link at it.
 
 ### 2.1 — See the runner
 
@@ -292,6 +277,7 @@ Until now, every check was done by a person. A pipeline lets the server do it. `
     stages:
       - test
       - build
+      - deploy
 
     test:
       stage: test
@@ -313,15 +299,52 @@ Until now, every check was done by a person. A pipeline lets the server do it. `
           - build/
           - sistem-aduan-*.tar.gz
         expire_in: 1 week
+
+    deploy_staging:
+      stage: deploy
+      script:
+        - APP_VERSION=$(tr -d '[:space:]' < VERSION)
+        - bash scripts/deploy.sh staging "$APP_VERSION"
+      environment:
+        name: staging
+        url: http://192.168.56.10:8081
+      rules:
+        - if: '$CI_COMMIT_BRANCH == "main"'
+
+    deploy_production:
+      stage: deploy
+      script:
+        - APP_VERSION=$(tr -d '[:space:]' < VERSION)
+        - bash scripts/deploy.sh production "$APP_VERSION"
+      environment:
+        name: production
+        url: http://192.168.56.10:8082
+      rules:
+        - if: '$CI_COMMIT_TAG =~ /^v/'
+          when: manual
+
+    release:
+      stage: deploy
+      script:
+        - echo "Preparing release for $CI_COMMIT_TAG"
+      release:
+        tag_name: '$CI_COMMIT_TAG'
+        name: 'Sistem Aduan $CI_COMMIT_TAG'
+        description: 'Release $CI_COMMIT_TAG of Sistem Aduan.'
+      rules:
+        - if: '$CI_COMMIT_TAG =~ /^v/'
     ```
 
     | Line | What it means |
     |---|---|
-    | `stages:` | The order the work runs in: all of `test`, then all of `build`. |
+    | `stages:` | The order the work runs in: all of `test`, then all of `build`, then all of `deploy`. |
     | `script:` | The commands the runner types, one per line. |
-    | `APP_VERSION=$(...)` | Read the `VERSION` file, so `APP_VERSION` becomes `1.0.1`. |
-    | `build/version.txt` | The page footer reads this file to show its version. |
     | `artifacts:` | Keep `build/` and the `.tar.gz` so later jobs, and you, can download them. |
+    | `environment:` | Tells GitLab what is deployed where. You see it in **Operate** > **Environments**. |
+    | `rules: if $CI_COMMIT_BRANCH == "main"` | Run this job only on `main`. |
+    | `rules: if $CI_COMMIT_TAG =~ /^v/` | Run this job only for a tag that starts with `v`. |
+    | `when: manual` | Wait until a person selects **Run**. |
+    | `release:` | Create a GitLab release named after the tag. |
 
 11. Above the editor, GitLab shows `Pipeline syntax is correct.` Spaces at the start of a line matter in this file; if GitLab shows a red message instead, check the indentation against the block above.
 
@@ -329,192 +352,72 @@ Until now, every check was done by a person. A pipeline lets the server do it. `
 
 **Commit it**
 
-12. Scroll below the editor. In **Commit message**, type `Add CI pipeline: test and build`.
+12. Scroll below the editor. In **Commit message**, type `Add CI pipeline`.
 13. Check that **Branch** shows `ci/pipeline`.
 14. Select **Commit changes**.
 
-### 2.3 — Open the MR and merge it
+> **Never put a password or token in this file.** Everyone who can read the project can read it. GitLab keeps secrets in **Settings** > **CI/CD** > **Variables** instead, and can mask them so job logs show `[MASKED]`.
+
+### 2.3 — Raise the version, on the same branch
+
+`v1.0.1` was tagged on Day 1, before the pipeline existed, so no pipeline ever deployed it. This MR also raises the version to `1.0.2`: the first version the pipeline takes all the way to production.
+
+1. In the left sidebar, select **Code** > **Repository**.
+2. Select the branch selector above the files (it shows `main`) and choose **ci/pipeline**.
+3. In the file list, select **VERSION**.
+4. Select **Edit** > **Edit single file**.
+5. Change `1.0.1` to `1.0.2`. The file holds only this one line.
+6. Select **Commit changes**.
+7. In **Commit message**, type `Bump version to 1.0.2`.
+8. Keep `Commit to the current ci/pipeline branch`. Select **Commit changes**.
+
+### 2.4 — Open the MR and merge it
 
 1. In the left sidebar, select **Code** > **Merge requests**.
 2. A banner says `You pushed to ci/pipeline`. In the banner, select **Create merge request**.
 3. On the `New merge request` form, leave `Delete source branch when merge request is accepted` ticked.
 4. Leave `Assignee` and `Reviewer` empty (they show `Unassigned`), then select **Create merge request**. The MR page opens.
-5. The MR runs a pipeline on the branch first. Wait until it shows `Pipeline #… passed` (1–2 minutes).
+5. The MR runs a pipeline on the branch first, with only `test` and `build`: the deploy jobs run only on `main` or on a tag. Wait until it shows `Pipeline #… passed` (1–2 minutes).
 
    ![The MR with its branch pipeline passed](img/day2/02-03-mr-pipeline-passed.png)
 
-6. Select **Merge**.
+6. Select **Merge**. If the button says **Set to auto-merge**, the pipeline is still running: select it, and GitLab merges by itself when the pipeline passes.
+
+   ![Set to auto-merge while the pipeline runs](img/day2/04-01-auto-merge.png)
 
 > **Keyboard shortcuts:** GitLab reacts to single keys when no text field is selected (for example `i` opens a new issue). Always click into a field before you type.
 
-### 2.4 — Watch the pipeline on `main`
+### 2.5 — Watch `main` test, build and deploy to staging
 
 1. In the left sidebar, select **Build** > **Pipelines**. The top row is the newest run, on `main`.
 2. Wait until that row shows `Passed`.
-3. Select the row's status badge (`Passed`). You see two stages, `test` then `build`.
-
-   ![The pipeline with its test and build stages](img/day2/02-04-pipeline-graph.png)
-
+3. Select the row's status badge (`Passed`). You see three stages: `test`, `build`, `deploy`. The `deploy` stage has one job, `deploy_staging`.
 4. Select the **build** job. The log is the runner typing the commands from `aminah`'s file. Near the end:
    ```text
-   Building version 1.0.1
+   Building version 1.0.2
    Uploading artifacts...
    build/: found 5 matching artifact files and directories
    sistem-aduan-*.tar.gz: found 1 matching artifact files and directories
    Job succeeded
    ```
-5. On the right, under **Job artifacts**, select **Browse** to see the files the job kept.
-
-   ![The build job log and its artifacts](img/day2/02-05-build-job-log.png)
-
-**Checkpoint ✅** **Build** > **Pipelines** shows a passed pipeline on `main` with a `test` and a `build` job.
-
----
-
-## Topic 3 — Variables and the staging deploy
-
-**Goal:** store a secret safely as a CI/CD variable, then make every change on `main` deploy itself to the staging server.
-
-**Open:** GitLab as `aminah`; a second browser tab for the staging site.
-
-There are two web servers on this VM:
-
-| Environment | Who it is for | Address | Deployed when |
-|---|---|---|---|
-| `staging` | the team, to test | `http://192.168.56.10:8081` | every change on `main`, automatically |
-| `production` | real users | `http://192.168.56.10:8082` | a `v…` tag, started by hand (Topic 4) |
-
-The script `scripts/deploy.sh`, already in the project, copies the build into `releases/<version>` on the server and points a `current` link at it.
-
-### 3.1 — Add a masked variable
-
-A pipeline often needs a token or password. It must never be written in `.gitlab-ci.yml`, because everyone who can read the project reads that file. `aminah` stores it as a CI/CD variable instead.
-
-1. In the left sidebar, select **Settings** > **CI/CD**.
-2. Next to **Variables**, select **Expand**.
-3. Scroll to `Project variables` and select **Add variable**. A panel opens on the right.
-4. Fill in (the token is fake; the lab sends nothing):
-
-   | Field | Value |
-   |---|---|
-   | **Visibility** | leave **Masked** (the default) |
-   | **Flags** | leave **Protect variable** ticked (the default) |
-   | **Key** | `NOTIFY_TOKEN` |
-   | **Value** | `glpat-LABLABLAB1234567890` |
-
-   ![Adding the masked NOTIFY_TOKEN variable](img/day2/03-01-add-masked-variable.png)
-
-5. Select **Add variable**. GitLab shows `Variable NOTIFY_TOKEN has been successfully added.`
-6. Close the panel with **×**. The list shows `NOTIFY_TOKEN` with the labels `Protected` and `Masked`.
-
-| Setting | What it does |
-|---|---|
-| Masked | GitLab replaces the value with `[MASKED]` in every job log. |
-| Protect variable | Only pipelines on protected branches and tags get it: `main` and `v…` tags here. A pipeline on a feature branch does not. |
-
-### 3.2 — Add the staging deploy job
-
-**Make the branch**
-
-1. In the left sidebar, select **Code** > **Branches**.
-2. Select **New branch**.
-3. In **Branch name**, type `ci/staging`. Leave **Create from** as `main`.
-4. Select **Create branch**.
-
-**Change the file**
-
-5. In the left sidebar, select **Build** > **Pipeline editor**.
-6. In the branch selector at the top, check it shows `ci/staging`. If not, select it and choose **ci/staging**. The file from Topic 2 is in the editor.
-7. Click inside the editor, press **Ctrl+A**, and press **Delete**.
-8. Paste the whole new file. It is the Topic 2 file with `deploy` added to `stages:` and a new job at the end:
-
-   ```yaml
-   stages:
-     - test
-     - build
-     - deploy
-
-   test:
-     stage: test
-     script:
-       - bash tests/check.sh
-
-   build:
-     stage: build
-     script:
-       - APP_VERSION=$(tr -d '[:space:]' < VERSION)
-       - echo "Building version $APP_VERSION"
-       - rm -rf build
-       - mkdir build
-       - cp index.html style.css app.js build/
-       - echo "$APP_VERSION" > build/version.txt
-       - tar -czf "sistem-aduan-$APP_VERSION.tar.gz" -C build .
-     artifacts:
-       paths:
-         - build/
-         - sistem-aduan-*.tar.gz
-       expire_in: 1 week
-
-   deploy_staging:
-     stage: deploy
-     script:
-       - APP_VERSION=$(tr -d '[:space:]' < VERSION)
-       - echo "Sending notification (token $NOTIFY_TOKEN)"
-       - bash scripts/deploy.sh staging "$APP_VERSION"
-     environment:
-       name: staging
-       url: http://192.168.56.10:8081
-     rules:
-       - if: '$CI_COMMIT_BRANCH == "main"'
-   ```
-
-   | Line | What it means |
-   |---|---|
-   | `environment:` | Ties the job to `staging`, so GitLab records what is deployed there. |
-   | `rules: if $CI_COMMIT_BRANCH == "main"` | Run this job only on `main`, never on a feature branch. |
-   | `$NOTIFY_TOKEN` | The variable from 3.1. Watch what the log shows for it. |
-
-9. Check that GitLab shows `Pipeline syntax is correct.` above the editor.
-
-**Commit, open the MR, merge**
-
-10. Below the editor, in **Commit message**, type `Add staging deploy`. Check that **Branch** shows `ci/staging`.
-11. Select **Commit changes**.
-12. In the left sidebar, select **Code** > **Merge requests**.
-13. In the banner `You pushed to ci/staging`, select **Create merge request**.
-14. On the form, leave `Assignee` and `Reviewer` empty (they show `Unassigned`), then select **Create merge request**.
-15. Wait until the MR shows `Pipeline #… passed`.
-16. Select **Merge**. If the button says **Set to auto-merge**, select it: GitLab merges when the pipeline passes.
-
-### 3.3 — Watch staging deploy itself
-
-1. In the left sidebar, select **Build** > **Pipelines**. The top row is the new pipeline on `main`. It has three stages.
-2. Wait until it shows `Passed`, then select its status badge.
-3. Select the **deploy_staging** job. In the log:
+   On the right, under **Job artifacts**, **Browse** shows the files the job kept.
+5. Go back with the browser's **Back** button, and select the **deploy_staging** job. Near the end of the log:
    ```text
-   Sending notification (token [MASKED])
-   Deploy versi 1.0.1 ke staging: /srv/sistem-aduan/staging/releases/1.0.1
+   Deploy versi 1.0.2 ke staging: /srv/sistem-aduan/staging/releases/1.0.2
    Siap. Buka http://192.168.56.10:8081
    ```
-   The token never appears: that is the masked variable at work.
-
-   ![The deploy_staging log with the token masked](img/day2/03-02-deploy-staging-log.png)
-
-4. Open a new browser tab and go to `http://192.168.56.10:8081`. The complaint form appears with `Versi 1.0.1` at the bottom.
-
-   ![The staging site showing version 1.0.1](img/day2/03-03-staging-site.png)
-
-5. Go back to the GitLab tab. In the left sidebar, select **Operate** > **Environments**. `staging` is listed with its latest deployment and an **Open** button.
+6. In the second browser tab, go to `http://192.168.56.10:8081`. The complaint form appears with `Versi 1.0.2` at the bottom.
+7. Go back to the GitLab tab. In the left sidebar, select **Operate** > **Environments**. `staging` is listed with its latest deployment and an **Open** button.
 
    ![The Environments page with staging](img/day2/03-04-environments.png)
 
-**Checkpoint ✅** Port 8081 shows version `1.0.1`, the `deploy_staging` log shows `[MASKED]`, and **Operate** > **Environments** lists `staging`.
+**Checkpoint ✅** The pipeline on `main` passed with `test`, `build` and `deploy_staging`; port 8081 shows `Versi 1.0.2`; **Operate** > **Environments** lists `staging`.
 
 ---
 
-## Topic 4 — Production, releases and rollback
+## Topic 3 — Release to production
 
-**Goal:** ship a new version to production from a tag, let the pipeline create the GitLab release, and learn where the rollback button is.
+**Goal:** release `1.0.2` to production from a tag, and let the pipeline create the GitLab release.
 
 **Open:** GitLab as `aminah`.
 
@@ -522,84 +425,7 @@ The rule for production: only a `v…` tag deploys there, and a person must pres
 
 > **On Premium:** *protected environments* can also limit who may press the production button. In Community Edition the protected tag does that job.
 
-### 4.1 — Add the production and release jobs, and bump the version
-
-`v1.0.1` was tagged on Day 1, before the pipeline existed, so it has no production deploy. So in this MR `aminah` also raises the version to `1.0.2`. It will be the first version the pipeline takes all the way to production.
-
-**Make the branch**
-
-1. In the left sidebar, select **Code** > **Branches**.
-2. Select **New branch**.
-3. In **Branch name**, type `ci/production`. Leave **Create from** as `main`.
-4. Select **Create branch**.
-
-**Add the two jobs**
-
-5. In the left sidebar, select **Build** > **Pipeline editor**.
-6. In the branch selector at the top, check it shows `ci/production`. If not, select it and choose **ci/production**.
-7. Click inside the editor and press **Ctrl+End** to jump to the end of the file (after the `deploy_staging` job).
-8. Press **Enter** twice to leave an empty line. The editor may indent the new line; press **Backspace** until the cursor is at the very left of the line.
-9. Paste these two jobs. The `stages:` list at the top stays the same:
-
-   ```yaml
-   deploy_production:
-     stage: deploy
-     script:
-       - APP_VERSION=$(tr -d '[:space:]' < VERSION)
-       - bash scripts/deploy.sh production "$APP_VERSION"
-     environment:
-       name: production
-       url: http://192.168.56.10:8082
-     rules:
-       - if: '$CI_COMMIT_TAG =~ /^v/'
-         when: manual
-
-   release:
-     stage: deploy
-     script:
-       - echo "Preparing release for $CI_COMMIT_TAG"
-     release:
-       tag_name: '$CI_COMMIT_TAG'
-       name: 'Sistem Aduan $CI_COMMIT_TAG'
-       description: 'Release $CI_COMMIT_TAG of Sistem Aduan.'
-     rules:
-       - if: '$CI_COMMIT_TAG =~ /^v/'
-   ```
-
-   | Line | What it means |
-   |---|---|
-   | `rules: if $CI_COMMIT_TAG =~ /^v/` | These jobs appear only in a pipeline for a tag that starts with `v`. |
-   | `when: manual` | `deploy_production` waits for a person to press **Run**. |
-   | `release:` | Creates a GitLab release named after the tag. |
-
-10. Check that GitLab shows `Pipeline syntax is correct.` If not, check that `deploy_production:` and `release:` start at the very left, like `deploy_staging:`.
-11. In **Commit message**, type `Add production deploy and release`. Check that **Branch** shows `ci/production`.
-12. Select **Commit changes**.
-
-**Bump the version, on the same branch**
-
-13. In the left sidebar, select **Code** > **Repository**.
-14. Select the branch selector above the files (it shows `main`) and choose **ci/production**.
-15. In the file list, select **VERSION**.
-16. Select **Edit** > **Edit single file**.
-17. Change `1.0.1` to `1.0.2`. The file holds only this one line.
-18. Select **Commit changes**.
-19. In **Commit message**, type `Bump version to 1.0.2`.
-20. Keep `Commit to the current ci/production branch`. Select **Commit changes**.
-
-**Open the MR and merge**
-
-21. In the left sidebar, select **Code** > **Merge requests**.
-22. In the banner `You pushed to ci/production`, select **Create merge request**.
-23. On the form, leave `Assignee` and `Reviewer` empty (they show `Unassigned`), then select **Create merge request**.
-24. If the pipeline is still running, the button reads **Set to auto-merge**: select it, and GitLab merges by itself when the pipeline passes. If the pipeline has already passed, select **Merge**.
-
-    ![Set to auto-merge while the pipeline runs](img/day2/04-01-auto-merge.png)
-
-25. In the left sidebar, select **Build** > **Pipelines**. Wait until the top row, on `main`, shows `Passed`.
-26. In the staging tab, refresh `http://192.168.56.10:8081`. It shows `Versi 1.0.2`.
-
-### 4.2 — Tag `v1.0.2` and deploy it to production
+### 3.1 — Tag `v1.0.2` and deploy it to production
 
 1. In the left sidebar, select **Code** > **Tags**.
 2. Select **New tag**.
@@ -629,14 +455,14 @@ The rule for production: only a `v…` tag deploys there, and a person must pres
 
 > **The `release` job is slow the first time.** Its log shows `A new version of glab is available` and pauses for about half a minute while the release tool checks for updates. That is normal.
 
-### 4.3 — Where rollback lives
+### 3.2 — Where rollback lives
 
 1. In the left sidebar, select **Operate** > **Environments**.
 2. Select **production**.
 3. The **Deployment history** tab lists every deploy, newest first.
 4. The newest row has **Re-deploy to environment** (↻). Every older row has **Rollback environment** (↺): it runs that older deploy job again, so its version becomes `current` once more.
 
-There is only one production deploy so far, so there is nothing to roll back to yet. `aminah` uses the button in the lab (Topic 5).
+There is only one production deploy so far, so there is nothing to roll back to yet. `aminah` uses the button in the lab (Topic 4).
 
 > **Why rollback is fast:** `scripts/deploy.sh` keeps every version under `releases/<version>` and only moves the `current` link. Rolling back moves the link back; nothing is rebuilt.
 
@@ -644,9 +470,9 @@ There is only one production deploy so far, so there is nothing to roll back to 
 
 ---
 
-## Topic 5 — Hands-on lab: ship v1.1.0, then roll it back
+## Topic 4 — Hands-on lab: ship v1.1.0, then roll it back
 
-**Goal:** take one feature all the way to production, then handle a bad release by rolling back. Every step uses something from Topics 1–4.
+**Goal:** take one feature all the way to production, then handle a bad release by rolling back. Every step uses something from Topics 1–3.
 
 **Open:** GitLab as `aminah`; the staging and production sites in two more tabs.
 
@@ -769,7 +595,7 @@ There is only one production deploy so far, so there is nothing to roll back to 
 
 ---
 
-## Topic 6 — Inside GitLab's database (PostgreSQL)
+## Topic 5 — Inside GitLab's database (PostgreSQL)
 
 **Goal:** look at the data GitLab keeps, with read-only queries, and understand why you never change it by hand.
 
@@ -777,14 +603,14 @@ There is only one production deploy so far, so there is nothing to roll back to 
 
 GitLab keeps nearly everything — users, projects, merge requests, tags, releases, settings — in a PostgreSQL database called `gitlabhq_production`. The repositories themselves live in Git (Gitaly), not in the database.
 
-### 6.1 — Open the database console
+### 5.1 — Open the database console
 
 1. On your laptop, open **PowerShell** (Start menu, type `PowerShell`, press **Enter**).
 2. Type:
    ```powershell
    ssh latihan@192.168.56.10
    ```
-3. Type the password `Latihan@2026` (nothing appears while you type) and press **Enter**. The prompt changes to `latihan@gitlab-lab:~$`. Keep this window open: Topics 7–9 use it too.
+3. Type the password `Latihan@2026` (nothing appears while you type) and press **Enter**. The prompt changes to `latihan@gitlab-lab:~$`. Keep this window open: Topics 6–8 use it too.
 4. Open the GitLab PostgreSQL console:
    ```bash
    sudo gitlab-psql
@@ -798,7 +624,7 @@ GitLab keeps nearly everything — users, projects, merge requests, tags, releas
    PostgreSQL 17.x on x86_64-pc-linux-gnu ...
    ```
 
-### 6.2 — Read-only queries
+### 5.2 — Read-only queries
 
 Type each query ending with a semicolon, then **Enter**.
 
@@ -821,7 +647,7 @@ Type each query ending with a semicolon, then **Enter**.
    ```sql
    SELECT id, name, path FROM projects;
    ```
-3. The releases the pipeline created in Topics 4 and 5:
+3. The releases the pipeline created in Topics 3 and 4:
    ```sql
    SELECT tag, name FROM releases ORDER BY created_at;
    ```
@@ -836,7 +662,7 @@ Type each query ending with a semicolon, then **Enter**.
 
 > **Never** change GitLab's tables with `UPDATE`, `INSERT` or `DELETE`. One wrong change can break the whole instance in ways that are very hard to find and fix. To change data, use the web interface, the API, or the `gitlab-rails` tools — they keep every related table in step. These queries only **read**, which is safe.
 
-### 6.3 — Are all database migrations applied?
+### 5.3 — Are all database migrations applied?
 
 Every GitLab version changes the database a little; each change is a *migration*. Before an upgrade (Day 3), the administrator checks that all of them have run:
 
@@ -856,7 +682,7 @@ Every line should start with `up`. A `down` line means a migration has not run.
 
 ---
 
-## Topic 7 — Backup
+## Topic 6 — Backup
 
 **Goal:** take a full backup and the separate configuration backup, know what each contains, and copy a backup off the VM.
 
@@ -871,7 +697,7 @@ A GitLab backup has **two parts** that you must take and keep together:
 
 The data backup **does not** include `/etc/gitlab`. Without `gitlab-secrets.json`, a restored backup cannot read its own encrypted data. Many people forget this. Always keep both parts together.
 
-### 7.1 — Take the data backup
+### 6.1 — Take the data backup
 
 1. Run:
    ```bash
@@ -890,7 +716,7 @@ The data backup **does not** include `/etc/gitlab`. Without `gitlab-secrets.json
    ```
    The name is `<timestamp>_<date>_<version>_gitlab_backup.tar`. The version in the name matters: you can only restore a backup into the **same** GitLab version.
 
-### 7.2 — Take the configuration backup
+### 6.2 — Take the configuration backup
 
 1. Run:
    ```bash
@@ -905,7 +731,7 @@ The data backup **does not** include `/etc/gitlab`. Without `gitlab-secrets.json
    sudo ls -lh /etc/gitlab/config_backup/
    ```
 
-### 7.3 — Copy a backup off the VM
+### 6.3 — Copy a backup off the VM
 
 A backup on the same disk as GitLab is lost if the disk is lost. Copy it to your laptop.
 
@@ -931,7 +757,7 @@ A backup on the same disk as GitLab is lost if the disk is lost. Copy it to your
    ```
    It lists one `..._19.4.11_gitlab_backup.tar`. You can close this second window.
 
-### 7.4 — Schedule and retention (read, do not run)
+### 6.4 — Schedule and retention (read, do not run)
 
 On a real server you schedule the backup and limit how many are kept:
 
@@ -951,7 +777,7 @@ gitlab_rails['backup_keep_time'] = 604800
 
 ---
 
-## Topic 8 — Restore
+## Topic 7 — Restore
 
 **Goal:** restore the instance from the backup you just took, and confirm GitLab is healthy afterwards.
 
@@ -961,7 +787,7 @@ gitlab_rails['backup_keep_time'] = 604800
 
 Restoring overwrites the current data with the backup. In this lab that is safe — the backup matches what is there now. You practise the exact steps so a real restore is routine.
 
-### 8.1 — Restore the data
+### 7.1 — Restore the data
 
 1. Stop the two services that write data, so nothing changes during the restore:
    ```bash
@@ -972,7 +798,7 @@ Restoring overwrites the current data with the backup. In this lab that is safe 
    ```bash
    sudo gitlab-ctl status
    ```
-3. Restore, naming the backup **without** the `_gitlab_backup.tar` ending. Use the real name from Topic 7.1:
+3. Restore, naming the backup **without** the `_gitlab_backup.tar` ending. Use the real name from Topic 6.1:
    ```bash
    sudo gitlab-backup restore BACKUP=1797149123_2026_12_13_19.4.11
    ```
@@ -980,7 +806,7 @@ Restoring overwrites the current data with the backup. In this lab that is safe 
 
    > **`ERROR: must be owner of extension pg_trgm`?** The restore prints six lines like this (for `pg_trgm`, `btree_gist` and `amcheck`) near the start of the database restore. They are expected with the built-in PostgreSQL and do no harm: the restore carries on.
 
-### 8.2 — Reconfigure, restart, check
+### 7.2 — Reconfigure, restart, check
 
 1. Apply the configuration and restart everything:
    ```bash
@@ -999,13 +825,13 @@ Restoring overwrites the current data with the backup. In this lab that is safe 
 
 > **Restore only into the same version.** This backup says `19.4.11`. You can restore it into a GitLab `19.4.11` only. After an upgrade, this backup is no longer usable — which is why you always take a fresh backup straight after upgrading (Day 3).
 
-> **On a real server:** after restoring onto a *new* machine, you also put back `gitlab-secrets.json` and `gitlab.rb` from the config backup (Topic 7.2) **before** `reconfigure`. On this VM they never left, so you did not need to.
+> **On a real server:** after restoring onto a *new* machine, you also put back `gitlab-secrets.json` and `gitlab.rb` from the config backup (Topic 6.2) **before** `reconfigure`. On this VM they never left, so you did not need to.
 
 **Checkpoint ✅** After the restore, `gitlab:check` passes, and the project still shows its releases and the merged merge requests from this morning.
 
 ---
 
-## Topic 9 — Practical: a backup saves the day
+## Topic 8 — Practical: a backup saves the day
 
 **Goal:** prove a backup works by deleting real data and bringing it back.
 
@@ -1013,7 +839,7 @@ Restoring overwrites the current data with the backup. In this lab that is safe 
 
 **Open:** the SSH session as `latihan`; GitLab as `root` and as `aminah`.
 
-### 9.1 — Take a fresh backup
+### 8.1 — Take a fresh backup
 
 1. In SSH:
    ```bash
@@ -1021,7 +847,7 @@ Restoring overwrites the current data with the backup. In this lab that is safe 
    ```
    Note the new file name in `/var/opt/gitlab/backups/`.
 
-### 9.2 — The "accident": delete the project
+### 8.2 — The "accident": delete the project
 
 Deleting a project in GitLab takes two steps. The first only schedules it for deletion in 30 days. The second deletes it for good. `root` does both, so the data is really gone and the restore has something to prove.
 
@@ -1039,7 +865,7 @@ Deleting a project in GitLab takes two steps. The first only schedules it for de
 
 > **On a real server:** the 30-day wait is a safety net. If someone deletes a project by mistake, an administrator opens it and selects **Restore**: no backup needed. Only **Delete permanently** really loses the data, and then only a backup brings it back.
 
-### 9.3 — Restore and prove it is back
+### 8.3 — Restore and prove it is back
 
 1. In SSH, stop the writers:
    ```bash
@@ -1056,7 +882,7 @@ Deleting a project in GitLab takes two steps. The first only schedules it for de
    sudo gitlab-ctl reconfigure
    sudo gitlab-ctl restart
    ```
-   Type `yes` at both confirmations, as in Topic 8.
+   Type `yes` at both confirmations, as in Topic 7.
 3. Wait until the browser loads GitLab again (2–3 minutes). As `aminah`, open `http://192.168.56.10/jdn/aplikasi/sistem-aduan`. The project is back, with its files, merge requests, tags and releases.
 
 **Checkpoint ✅** The deleted project `jdn/aplikasi/sistem-aduan` is fully back after the restore, including its releases `v1.0.2` and `v1.1.0`.
@@ -1066,14 +892,13 @@ Deleting a project in GitLab takes two steps. The first only schedules it for de
 ## End of Day 2 — what you should have
 
 - A pipeline (`.gitlab-ci.yml` on `main`) that runs `test` and `build` on every change, deploys `main` to staging automatically, and deploys `v…` tags to production by hand.
-- A resolved merge conflict, a rebased branch and a reverted MR in the project history.
-- The masked, protected CI/CD variable `NOTIFY_TOKEN`.
+- A rebased branch and a resolved merge conflict in the project history.
 - Staging (port 8081) on `1.1.0`, and production (port 8082) rolled back to `1.0.2` (or on `1.1.1` if you did the extra).
 - Releases `v1.0.2` and `v1.1.0`, made by the pipeline.
 - A full backup and a config backup taken, a backup copied to your laptop, and a restore done after a real deletion.
 
 **Security recap**
-- Secrets go in masked/protected CI/CD variables, never in `.gitlab-ci.yml`.
+- Secrets never go in `.gitlab-ci.yml`: GitLab keeps them in masked CI/CD variables.
 - A backup is two parts (data + `/etc/gitlab`), and it must go off the server.
 - Never edit GitLab's database tables by hand.
 

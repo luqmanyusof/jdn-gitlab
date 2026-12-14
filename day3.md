@@ -1,7 +1,7 @@
 # Day 3 — Upgrade Planning, Runners and Recovery
 
 > **Today you look after the server like its administrator:** you plan a GitLab upgrade, add a runner, build a routine check list, fix five real faults, and finish with a release that a disaster takes away, so you see what a backup can and cannot save.
-> **Carry-over from Day 2:** GitLab 19.4.11 is running; project `jdn/aplikasi/sistem-aduan` has its pipeline (`test`, `build`, `deploy_staging`, `deploy_production`, `release`), the masked variable `NOTIFY_TOKEN`, releases `v1.0.2` and `v1.1.0`; staging (port 8081) is on `1.1.0` and production (port 8082) on `1.0.2`.
+> **Carry-over from Day 2:** GitLab 19.4.11 is running; project `jdn/aplikasi/sistem-aduan` has its pipeline (`test`, `build`, `deploy_staging`, `deploy_production`, `release`), releases `v1.0.2` and `v1.1.0`; staging (port 8081) is on `1.1.0` and production (port 8082) on `1.0.2`.
 
 ## Before you start
 
@@ -646,7 +646,7 @@ Users asked for a new complaint category, `Perkakasan` (hardware). `aminah` does
 
 ### 5.3 — Recover from the backup
 
-1. Restore from the backup `latihan` took in Topic 3.4, exactly as on Day 2 Topic 9:
+1. Restore from the backup `latihan` took in Topic 3.4, exactly as on Day 2 Topic 8:
    ```bash
    sudo gitlab-ctl stop puma
    sudo gitlab-ctl stop sidekiq
@@ -671,7 +671,7 @@ That gap is the RPO. Discuss in your group:
 - A nightly backup loses up to a day. Is that acceptable for your GitLab?
 - What else did you lose? (Production at port 8082 still runs `1.2.0`: the server's files were not part of the disaster, but GitLab no longer knows about that deploy.)
 
-To finish, re-create the release: repeat 5.1 from step 1 to step 40. It goes faster the second time: on the lab VM the whole release took about 7 minutes. Look at the merge request number: it has the same number as the merge request that was lost (`!12` on the lab VM), because GitLab's counters came back from the backup too. **Deploy** > **Releases** lists `v1.2.0`, `v1.1.0` and `v1.0.2` again.
+To finish, re-create the release: repeat 5.1 from step 1 to step 40. It goes faster the second time: on the lab VM the whole release took about 7 minutes. Look at the merge request number: it has the same number as the merge request that was lost, because GitLab's counters came back from the backup too. **Deploy** > **Releases** lists `v1.2.0`, `v1.1.0` and `v1.0.2` again.
 
 **Checkpoint ✅** The project is back from the backup, you can say why `v1.2.0` was missing, and `v1.2.0` is released again.
 
