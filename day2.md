@@ -102,7 +102,7 @@ A snapshot is a saved copy of the whole VM. If a lab goes wrong today, you go ba
 9. Make sure **Create a merge request for this change** is ticked.
 10. Select **Commit changes**. GitLab opens the `New merge request` form.
 11. On the form, leave `Assignee` and `Reviewer` empty (they show `Unassigned`): today `aminah` works alone, so nobody else is asked to review. Select **Create merge request**. The MR page opens.
-12. Do not select **Merge** on this MR. Leave it open; you come back to it in step 25.
+12. The MR page now shows a **Merge** button. Do not select it yet: this MR must stay open while another change goes into `main`. You come back to it in step 25.
 
 **Second change: `app.js`, on the branch `practice/other` (merge it straight away)**
 
@@ -158,7 +158,7 @@ Two people changed the same line in two branches. GitLab merges the first one, b
 8. Under **New branch**, replace the suggested name with `practice/title-a`.
 9. Make sure **Create a merge request for this change** is ticked, and select **Commit changes**.
 10. On the `New merge request` form, leave `Assignee` and `Reviewer` empty (they show `Unassigned`), then select **Create merge request**.
-11. Do not merge yet.
+11. The MR page now shows a **Merge** button. Do not select it yet: change B is made first, and A is merged in step 21.
 
 **Change B: the same line, on the branch `practice/title-b`**
 
@@ -654,7 +654,7 @@ There is only one production deploy so far, so there is nothing to roll back to 
 6. In **Commit message**, type `Add complaint date field`.
 7. Under **New branch**, replace the suggested name with `feature/complaint-date`.
 8. Make sure **Create a merge request for this change** is ticked, and select **Commit changes**.
-9. On the `New merge request` form, leave `Assignee` and `Reviewer` empty (they show `Unassigned`), then select **Create merge request**. Do not merge yet: the version comes first.
+9. On the `New merge request` form, leave `Assignee` and `Reviewer` empty (they show `Unassigned`), then select **Create merge request**. The MR page shows a **Merge** button: do not select it yet. The version change comes first (steps 10–15), and the MR is merged in step 19.
 
 **The version, on the same branch**
 
