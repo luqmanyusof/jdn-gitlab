@@ -76,7 +76,7 @@ Lab sign-in details (they exist only inside the lab VM):
 
 > **In class you plan the upgrade but do not run it.** On a laptop the first hop alone takes about an hour, and GitLab is down for part of it. 1.6 shows what the upgrade itself looks like.
 
-**Open:** GitLab as `root`; your SSH session.
+**Open:** GitLab as `root`; the SSH session as `latihan`.
 
 ### 1.1 — Read the version you run now
 
@@ -126,7 +126,7 @@ You work this out with GitLab's Upgrade Path tool (search for "GitLab upgrade pa
 4. The **Queued** tab shows `0` and `No background migrations`. The other tabs, `Finalizing`, `Failed` and `Finished`, also show `0` here: nothing has run since this server was installed.
 
    ![Background migrations page with nothing queued](img/day3/01-02-background-migrations.png)
-5. The same check in SSH, which you would run again after an upgrade. It takes a few minutes:
+5. The same check in SSH, which the administrator runs again after an upgrade. It takes a few minutes:
    ```bash
    sudo gitlab-rake gitlab:background_migrations:status
    ```
@@ -139,7 +139,7 @@ You work this out with GitLab's Upgrade Path tool (search for "GitLab upgrade pa
 
 ### 1.4 — Back up before an upgrade (concept)
 
-Straight before an upgrade, back up the data and the configuration, as you learnt on Day 2. Do not run them now: you take today's backup in Topic 3.4.
+Straight before an upgrade, back up the data and the configuration, as you learnt on Day 2. Do not run them now: `latihan` takes today's backup in Topic 3.4.
 ```bash
 sudo gitlab-backup create
 sudo gitlab-ctl backup-etc
@@ -188,7 +188,7 @@ On your own server, after 1.1–1.5, the upgrade to the next stop is:
 
 **Goal:** add a second runner to the project, register it on the server, and pause and resume it.
 
-**Open:** GitLab as `aminah` (sign out of `root` first, or use a private browser window); your SSH session.
+**Open:** GitLab as `aminah` (sign out of `root` first, or use a private browser window); the SSH session as `latihan`.
 
 ### 2.1 — Create a runner in GitLab
 
@@ -206,11 +206,11 @@ On your own server, after 1.1–1.5, the upgrade to the next stop is:
 
    ![Register runner page; the token is hidden here](img/day3/02-02-register-runner.png)
 
-> **The token is a secret.** Anyone with it can register a runner to your project and see the jobs it runs. GitLab shows it only on this page, for a short time; after you register, it lives only in the runner's `config.toml`. Leave this page open until 2.2 is done.
+> **The token is a secret.** Anyone with it can register a runner to your project and see the jobs it runs. GitLab shows it only on this page, for a short time; after `latihan` registers the runner on the server, it lives only in the runner's `config.toml`. Leave this page open until 2.2 is done.
 
 ### 2.2 — Register the runner on the server
 
-1. In SSH, start the registration, pasting your own token (in PowerShell, right-click pastes):
+1. In SSH, start the registration, pasting the token `aminah` copied in 2.1 (in PowerShell, right-click pastes):
    ```bash
    sudo gitlab-runner register --url http://192.168.56.10 --token glrt-<your token>
    ```
@@ -272,7 +272,7 @@ You pause a runner when you need to work on its server: it stops taking new jobs
 
 **Waiting time:** about 12 minutes: the health check (about 7 minutes) and the backup (about 5 minutes).
 
-**Open:** your SSH session; GitLab as `root`.
+**Open:** the SSH session as `latihan`; GitLab as `root`.
 
 ### 3.1 — Services and logs
 
@@ -289,7 +289,7 @@ You pause a runner when you need to work on its server: it stops taking new jobs
    ```bash
    sudo ls /var/log/gitlab/
    ```
-   You see one folder per service, including `gitaly`, `gitlab-rails`, `nginx`, `postgresql`, `puma`, `reconfigure` and `sidekiq`. The ones you open most:
+   The list has one folder per service, including `gitaly`, `gitlab-rails`, `nginx`, `postgresql`, `puma`, `reconfigure` and `sidekiq`. The ones an administrator opens most:
 
    | Folder | Look here when |
    |---|---|
@@ -330,7 +330,7 @@ Job artifacts (the builds your pipelines keep) grow quietly. Check how long GitL
 
 1. In GitLab, select **Admin** > **Settings** > **CI/CD**.
 2. Next to **Continuous Integration and Deployment**, select **Expand**.
-3. Scroll to `Default artifacts expiration`. It shows `30 days`. Your pipeline sets its own `expire_in: 1 week`, which overrides the 30 days for its own jobs.
+3. Scroll to `Default artifacts expiration`. It shows `30 days`. The `sistem-aduan` pipeline sets its own `expire_in: 1 week`, which overrides the 30 days for its own jobs.
 4. Below it, `Keep the latest artifacts for all jobs in the latest successful pipelines` is ticked: the newest successful pipeline of each project keeps its artifacts forever. Leave both as they are.
 
    ![Default artifacts expiration setting](img/day3/03-01-artifacts-expiration.png)
@@ -374,7 +374,7 @@ Job artifacts (the builds your pipelines keep) grow quietly. Check how long GitL
 
 **Waiting time:** about 15 minutes: the fault 4 script runs 5–10 minutes (read 4.5 while you wait), and GitLab needs 2–5 minutes to come back after fault 3.
 
-**Open:** your SSH session; GitLab as `root`, and as `aminah` in a private browser window.
+**Open:** the SSH session as `latihan`; GitLab as `root`, and as `aminah` in a private browser window.
 
 The trainer's script breaks one thing at a time. It tells you only that something is broken: you find out what. Work through each fault: symptom → look → fix → confirm.
 
@@ -441,7 +441,7 @@ The trainer's script breaks one thing at a time. It tells you only that somethin
    Both lines now show `gitlab-runner gitlab-runner`.
 7. Confirm: on the failed job, select **Retry** again. It shows `Passed`.
 
-> **After this fault, production runs `1.1.0` again** (on Day 2 you rolled it back to `1.0.2`). That is fine: Topic 5 deploys `1.2.0`.
+> **After this fault, production runs `1.1.0` again** (on Day 2 `aminah` rolled it back to `1.0.2`). That is fine: Topic 5 deploys `1.2.0`.
 
 ### 4.3 — Fault 3
 
@@ -462,7 +462,7 @@ The trainer's script breaks one thing at a time. It tells you only that somethin
    ```text
    down: puma: 17s, normally up; run: log: (pid 821) 5499s
    ```
-   Puma is the part of GitLab that answers web pages. Without it, nginx has nobody to pass your request to, so it answers `502`.
+   Puma is the part of GitLab that answers web pages. Without it, nginx has nobody to pass the browser's request to, so it answers `502`.
 4. Fix:
    ```bash
    sudo gitlab-ctl start puma
@@ -549,11 +549,11 @@ The trainer's script breaks one thing at a time. It tells you only that somethin
 
 **Waiting time:** about 35 minutes: eight pipeline runs (1–2 minutes each, for the release and again for the re-release), the disaster script (about 5 minutes), the restore (about 8 minutes) and the restart (about 5 minutes of `502`).
 
-**Open:** GitLab as `aminah`; your SSH session.
+**Open:** GitLab as `aminah`; the SSH session as `latihan`.
 
 ### 5.1 — Release v1.2.0
 
-Users asked for a new complaint category, `Perkakasan` (hardware). Do the whole release yourself, as on Day 2:
+Users asked for a new complaint category, `Perkakasan` (hardware). As `aminah`, do the whole release, as on Day 2:
 
 1. Create a branch `feature/hardware-category` from `main`.
 2. In `index.html`, below the `Akaun` option, add:
@@ -583,7 +583,7 @@ Users asked for a new complaint category, `Perkakasan` (hardware). Do the whole 
 
 ### 5.3 — Recover from the backup
 
-1. Restore from the backup you took in Topic 3.4, exactly as on Day 2 Topic 9:
+1. Restore from the backup `latihan` took in Topic 3.4, exactly as on Day 2 Topic 9:
    ```bash
    sudo gitlab-ctl stop puma
    sudo gitlab-ctl stop sidekiq

@@ -88,7 +88,7 @@ The notes below call this "commit to a new branch with an MR".
 
 ### 1.1 — A branch that has fallen behind `main`
 
-You are about to make a branch and leave it open. While it waits, another MR goes into `main`. Your branch has not seen that change, so anything you tested on it was tested against old code.
+`aminah` is about to make a branch and leave it open. While it waits, another MR goes into `main`. Her branch has not seen that change, so anything tested on it was tested against old code.
 
 1. Open **style.css**. Add this as the first line:
    ```css
@@ -104,7 +104,7 @@ You are about to make a branch and leave it open. While it waits, another MR goe
 
    ![The MR showing its branch is behind main](img/day2/01-01-branch-behind.png)
 
-4. Select **Rebase source branch**, then **Rebase** in the dialog. GitLab replays your commit on top of the newest `main` and says `Scheduled a rebase of branch practice/behind`. Refresh the page: the "behind" line is gone.
+4. Select **Rebase source branch**, then **Rebase** in the dialog. GitLab replays `aminah`'s commit on top of the newest `main` and says `Scheduled a rebase of branch practice/behind`. Refresh the page: the "behind" line is gone.
 5. Select **Merge**.
 
 > **Rebase or merge `main` in?** Both bring your branch up to date. Rebase keeps the history in a straight line and is safe on a branch only you use. Never rebase a branch other people are also working on.
@@ -122,7 +122,7 @@ Two people changed the same line in two branches. GitLab merges the first one, b
    <p class="subtitle">Jabatan Digital Negara - Bahagian Aduan</p>
    ```
    Commit to a new branch `practice/title-a` with an MR, message `Change subtitle (A)`.
-2. Pretend to be a second person. Open **index.html** on `main` again (it still has the old line) and change the same line to:
+2. Now `aminah` plays a second person. Open **index.html** on `main` again (it still has the old line) and change the same line to:
    ```html
    <p class="subtitle">Jabatan Digital Negara - Unit Pelanggan</p>
    ```
@@ -144,7 +144,7 @@ Two people changed the same line in two branches. GitLab merges the first one, b
 
 ### 1.3 — Undo a merge with Revert
 
-A merged change turns out to be wrong. You do not delete history; you add a new commit that does the opposite. GitLab writes that commit for you.
+A merged change turns out to be wrong. `aminah` does not delete history; she adds a new commit that does the opposite. GitLab writes that commit for her.
 
 1. Open **Code** > **Merge requests**, select the **Merged** tab, and open `Change subtitle (B)`.
 2. In the `Merged by` box, select **Revert**. The dialog shows **Revert in branch** `main` and `Start a new merge request with these changes` ticked. Select **Revert**.
@@ -156,7 +156,7 @@ A merged change turns out to be wrong. You do not delete history; you add a new 
 
 > **Revert, do not rewrite.** A revert is a normal commit, so everyone's copy of `main` stays valid and the history still shows what happened.
 
-**Checkpoint ✅** **Code** > **Merge requests** > **Merged** lists your MRs, including `Add comment to style.css` (rebased), `Change subtitle (B)` (conflict resolved) and its `Revert` MR.
+**Checkpoint ✅** **Code** > **Merge requests** > **Merged** lists `aminah`'s MRs, including `Add comment to style.css` (rebased), `Change subtitle (B)` (conflict resolved) and its `Revert` MR.
 
 ---
 
@@ -168,7 +168,7 @@ A merged change turns out to be wrong. You do not delete history; you add a new 
 
 **Open:** GitLab as `aminah`.
 
-Until now, every check was done by a person. A pipeline lets the server do it. You describe the work once, in a file named `.gitlab-ci.yml` at the top of the project, and GitLab runs it on every push. The jobs run on this VM's own runner, `runner-lab-1`, which was set up for you.
+Until now, every check was done by a person. A pipeline lets the server do it. `aminah` describes the work once, in a file named `.gitlab-ci.yml` at the top of the project, and GitLab runs it on every push. The jobs run on this VM's own runner, `runner-lab-1`, which was set up for you.
 
 | Stage | Job | What it does | Added in |
 |---|---|---|---|
@@ -226,7 +226,7 @@ Until now, every check was done by a person. A pipeline lets the server do it. Y
    | `build/version.txt` | The page footer reads this file to show its version. |
    | `artifacts:` | Keep `build/` and the `.tar.gz` so later jobs, and you, can download them. |
 
-5. Above the editor, GitLab shows `Pipeline syntax is correct.` Spaces at the start of a line matter in this file; if you see a red message instead, check the indentation against the block above.
+5. Above the editor, GitLab shows `Pipeline syntax is correct.` Spaces at the start of a line matter in this file; if GitLab shows a red message instead, check the indentation against the block above.
 
    ![The Pipeline editor with valid syntax](img/day2/02-02-ci-valid.png)
 
@@ -246,11 +246,11 @@ Until now, every check was done by a person. A pipeline lets the server do it. Y
 ### 2.4 — Watch the pipeline on `main`
 
 1. Select **Build** > **Pipelines**. The top row is the newest run, on `main`. Wait until it shows `Passed`.
-2. Select the pipeline's status badge. You see two stages, `test` then `build`.
+2. Select the pipeline's status badge. The page shows two stages, `test` then `build`.
 
    ![The pipeline with its test and build stages](img/day2/02-04-pipeline-graph.png)
 
-3. Select the **build** job. The log is the runner typing your commands. Near the end:
+3. Select the **build** job. The log is the runner typing the commands from `aminah`'s file. Near the end:
    ```text
    Building version 1.0.1
    Uploading artifacts...
@@ -283,7 +283,7 @@ The script `scripts/deploy.sh`, already in the project, copies the build into `r
 
 ### 3.1 — Add a masked variable
 
-A pipeline often needs a token or password. It must never be written in `.gitlab-ci.yml`, because everyone who can read the project reads that file. You store it as a **CI/CD variable** instead.
+A pipeline often needs a token or password. It must never be written in `.gitlab-ci.yml`, because everyone who can read the project reads that file. `aminah` stores it as a **CI/CD variable** instead.
 
 1. Select **Settings** > **CI/CD**. Expand **Variables** and scroll to **Project variables**. Select **Add variable**.
 2. Fill in (the token is fake; the lab sends nothing):
@@ -307,7 +307,7 @@ A pipeline often needs a token or password. It must never be written in `.gitlab
 ### 3.2 — Add the staging deploy job
 
 1. Make a branch: **Code** > **Branches** > **New branch**, name `ci/staging`, from `main`, **Create branch**.
-2. **Build** > **Pipeline editor**, branch selector `ci/staging`. Your file from Topic 2 is there.
+2. **Build** > **Pipeline editor**, branch selector `ci/staging`. The file `aminah` wrote in Topic 2 is there.
 3. Change the `stages:` list and add the new job at the end, so the whole file reads:
 
    ```yaml
@@ -394,7 +394,7 @@ The rule for production: only a `v…` tag deploys there, and a person must pres
 
 ### 4.1 — Add the production and release jobs, and bump the version
 
-`v1.0.1` was tagged on Day 1, before the pipeline existed, so it has no production deploy. So in this MR you also raise the version to `1.0.2`. It will be the first version the pipeline takes all the way to production.
+`v1.0.1` was tagged on Day 1, before the pipeline existed, so it has no production deploy. So in this MR `aminah` also raises the version to `1.0.2`. It will be the first version the pipeline takes all the way to production.
 
 1. Make a branch `ci/production` from `main`.
 2. **Build** > **Pipeline editor** on `ci/production`. Add these two jobs at the end of the file (the `stages:` list stays the same):
@@ -469,7 +469,7 @@ The rule for production: only a `v…` tag deploys there, and a person must pres
 1. Select **Operate** > **Environments** and select **production**. The **Deployment history** tab lists every deploy, newest first.
 2. The newest row has **Re-deploy to environment** (↻). Every older row has **Rollback environment** (↺): it runs that older deploy job again, so its version becomes `current` once more.
 
-You have only one production deploy so far, so there is nothing to roll back to yet. You use the button in the lab.
+There is only one production deploy so far, so there is nothing to roll back to yet. `aminah` uses the button in the lab (Topic 5).
 
 > **Why rollback is fast:** `scripts/deploy.sh` keeps every version under `releases/<version>` and only moves the `current` link. Rolling back moves the link back; nothing is rebuilt.
 
@@ -483,7 +483,7 @@ You have only one production deploy so far, so there is nothing to roll back to 
 
 **Open:** GitLab as `aminah`.
 
-**The story:** the team adds a `Tarikh aduan` (complaint date) field. It is a new feature, so the version goes to `1.1.0`. After it reaches production, a complaint comes in, and you put `1.0.2` back.
+**The story:** the team adds a `Tarikh aduan` (complaint date) field. It is a new feature, so the version goes to `1.1.0`. After it reaches production, a complaint comes in, and `aminah` puts `1.0.2` back.
 
 ### Part A — Ship v1.1.0
 
@@ -527,7 +527,7 @@ Bump **VERSION** to `1.1.1` on the same branch, merge, tag `v1.1.1`, and run `de
 
 **Goal:** look at the data GitLab keeps, with read-only queries, and understand why you never change it by hand.
 
-**Open:** your SSH session (`ssh latihan@192.168.56.10`, password `Latihan@2026`).
+**Open:** the SSH session as `latihan` (`ssh latihan@192.168.56.10`, password `Latihan@2026`).
 
 GitLab keeps nearly everything — users, projects, merge requests, tags, releases, settings — in a PostgreSQL database called `gitlabhq_production`. The repositories themselves live in Git (Gitaly), not in the database.
 
@@ -550,7 +550,7 @@ GitLab keeps nearly everything — users, projects, merge requests, tags, releas
 
 Type each query ending with a semicolon, then **Enter**.
 
-1. The users you made on Day 1:
+1. The users `root` made on Day 1:
    ```sql
    SELECT id, username, state FROM users ORDER BY id;
    ```
@@ -564,7 +564,7 @@ Type each query ending with a semicolon, then **Enter**.
      5 | kumar    | active
      6 | GitLabDuo | active
    ```
-   `GitLabDuo` is a built-in bot account that GitLab creates by itself; you did not make it.
+   `GitLabDuo` is a built-in bot account that GitLab creates by itself; nobody in the lab made it.
 2. The projects:
    ```sql
    SELECT id, name, path FROM projects;
@@ -586,7 +586,7 @@ Type each query ending with a semicolon, then **Enter**.
 
 ### 6.3 — Are all database migrations applied?
 
-Every GitLab version changes the database a little; each change is a *migration*. Before an upgrade (Day 3) you check that all of them have run:
+Every GitLab version changes the database a little; each change is a *migration*. Before an upgrade (Day 3), the administrator checks that all of them have run:
 
 ```bash
 sudo gitlab-rake db:migrate:status | tail -n 5
@@ -600,7 +600,7 @@ It takes about a minute to start. The last lines look like this:
 ```
 Every line should start with `up`. A `down` line means a migration has not run.
 
-**Checkpoint ✅** You listed your users and the releases `v1.0.2` and `v1.1.0` from the database, read its size, and can say why you never edit GitLab's tables by hand.
+**Checkpoint ✅** You listed the lab users and the releases `v1.0.2` and `v1.1.0` from the database, read its size, and can say why you never edit GitLab's tables by hand.
 
 ---
 
@@ -608,7 +608,7 @@ Every line should start with `up`. A `down` line means a migration has not run.
 
 **Goal:** take a full backup and the separate configuration backup, know what each contains, and copy a backup off the VM.
 
-**Open:** your SSH session.
+**Open:** the SSH session as `latihan`.
 
 A GitLab backup has **two parts** that you must take and keep together:
 
@@ -662,7 +662,7 @@ A backup on the same disk as GitLab is lost if the disk is lost. Copy it to your
    sudo sh -c 'cp /var/opt/gitlab/backups/*_gitlab_backup.tar /home/latihan/'
    sudo chown latihan:latihan /home/latihan/*_gitlab_backup.tar
    ```
-   The `sh -c '…'` matters: only root can look inside the backups folder, so the `*` (all backup files) must be read by root, not by you.
+   The `sh -c '…'` matters: only root can look inside the backups folder, so the `*` (all backup files) must be read by root, not by `latihan`.
 2. In **PowerShell on your laptop** (not in the SSH session), copy it down:
    ```powershell
    scp latihan@192.168.56.10:/home/latihan/*_gitlab_backup.tar .
@@ -695,7 +695,7 @@ gitlab_rails['backup_keep_time'] = 604800
 
 **Waiting time:** about 20 minutes: the restore (about 6 minutes), the restart (2–3 minutes of `502`) and the health check (about 7 minutes).
 
-**Open:** your SSH session, and the browser as `aminah`.
+**Open:** the SSH session as `latihan`, and the browser as `aminah`.
 
 Restoring overwrites the current data with the backup. In this lab that is safe — the backup matches what is there now. You practise the exact steps so a real restore is routine.
 
@@ -716,7 +716,7 @@ Restoring overwrites the current data with the backup. In this lab that is safe 
    ```
    It asks `Do you want to continue (yes/no)?` twice: first before it removes all existing database tables, then near the end before it rebuilds the `authorized_keys` file. Type `yes` each time. On this VM it takes about 6 minutes and ends with `Restore task is done.`
 
-   > **`ERROR: must be owner of extension pg_trgm`?** You will see six lines like this (for `pg_trgm`, `btree_gist` and `amcheck`) near the start of the database restore. They are expected with the built-in PostgreSQL and do no harm: the restore carries on.
+   > **`ERROR: must be owner of extension pg_trgm`?** The restore prints six lines like this (for `pg_trgm`, `btree_gist` and `amcheck`) near the start of the database restore. They are expected with the built-in PostgreSQL and do no harm: the restore carries on.
 
 ### 8.2 — Reconfigure, restart, check
 
@@ -732,7 +732,7 @@ Restoring overwrites the current data with the backup. In this lab that is safe 
    ```
    On this VM it takes about 7 minutes. Read the lines: each should end `yes`, `OK` or `skipped`, for example `Internal API available: OK` and `Sidekiq: ... Running? ... yes`.
 
-   > **`Internal API available: FAILED` or `Running? ... no`?** You ran the check before GitLab had finished starting. Wait a minute and run it again.
+   > **`Internal API available: FAILED` or `Running? ... no`?** The check ran before GitLab had finished starting. Wait a minute and run it again.
 4. Sign in as `aminah`, open the project, and check that the merge requests, tags and releases from this morning are all there.
 
 > **Restore only into the same version.** This backup says `19.4.11`. You can restore it into a GitLab `19.4.11` only. After an upgrade, this backup is no longer usable — which is why you always take a fresh backup straight after upgrading (Day 3).
@@ -749,7 +749,7 @@ Restoring overwrites the current data with the backup. In this lab that is safe 
 
 **Waiting time:** about 12 minutes: the restore (about 6 minutes), `reconfigure` (about 2 minutes), then 2–3 minutes of `502` after the restart.
 
-**Open:** your SSH session; GitLab as `root` and as `aminah`.
+**Open:** the SSH session as `latihan`; GitLab as `root` and as `aminah`.
 
 ### 9.1 — Take a fresh backup
 
@@ -761,11 +761,11 @@ Restoring overwrites the current data with the backup. In this lab that is safe 
 
 ### 9.2 — The "accident": delete the project
 
-Deleting a project in GitLab takes two steps. The first only schedules it for deletion in 30 days. The second deletes it for good. You do both, so the data is really gone and the restore has something to prove.
+Deleting a project in GitLab takes two steps. The first only schedules it for deletion in 30 days. The second deletes it for good. `root` does both, so the data is really gone and the restore has something to prove.
 
 1. As `root`, open the project `jdn/aplikasi/sistem-aduan`, then **Settings** > **General**. Next to **Advanced**, select **Expand**.
 2. Scroll down to `Delete project` and select **Delete**. The dialog says the project goes into `a pending deletion state for 30 days`. Type `jdn/aplikasi/sistem-aduan` and select **Yes, delete project**.
-3. GitLab renames the project `sistem-aduan-deletion_scheduled-1` and keeps it. Open it again (**Search or go to…**, type `sistem-aduan`), then **Settings** > **General**, and expand **Advanced**. You now see **Restore** and **Delete permanently**.
+3. GitLab renames the project `sistem-aduan-deletion_scheduled-1` and keeps it. Open it again (**Search or go to…**, type `sistem-aduan`), then **Settings** > **General**, and expand **Advanced**. `root` now sees **Restore** and **Delete permanently**.
 4. Select **Delete permanently**. The dialog says the project will be deleted `immediately` and `This action cannot be undone`. Type the path it shows, `jdn/aplikasi/sistem-aduan-deletion_scheduled-1`, and select **Yes, delete project**.
 5. Confirm it is gone: as `aminah`, open `http://192.168.56.10/jdn/aplikasi/sistem-aduan`. GitLab shows `404: Page not found`.
 
@@ -781,8 +781,8 @@ Deleting a project in GitLab takes two steps. The first only schedules it for de
    ```
    The `puma` and `sidekiq` lines must start with `down:`.
 
-   > **`timeout: run: sidekiq … want down, got TERM`?** Sidekiq was still busy (here, with the project you just deleted). Run `sudo gitlab-ctl stop sidekiq` again until it says `ok: down: sidekiq`. Never start the restore while Sidekiq is still running.
-2. Restore from the backup you took in 9.1, then start everything again:
+   > **`timeout: run: sidekiq … want down, got TERM`?** Sidekiq was still busy (here, with the project `root` just deleted). Run `sudo gitlab-ctl stop sidekiq` again until it says `ok: down: sidekiq`. Never start the restore while Sidekiq is still running.
+2. Restore from the backup `latihan` took in 9.1, then start everything again:
    ```bash
    sudo gitlab-backup restore BACKUP=<the name from 9.1, without _gitlab_backup.tar>
    sudo gitlab-ctl reconfigure
