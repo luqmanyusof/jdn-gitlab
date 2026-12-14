@@ -233,7 +233,7 @@ On a real team, `siti` would usually resolve the conflict in her own MR. Here `a
 
 **Open:** GitLab as `aminah` in your normal window, on `http://192.168.56.10/jdn/aplikasi/sistem-aduan`; a second browser tab for the staging site.
 
-Until now, every check was done by a person. A pipeline lets the server do it. `aminah` writes the work down once, in a file named `.gitlab-ci.yml` at the top of the project, and GitLab runs it on every push. The jobs run on this VM's own runner, `runner-lab-1`, which was set up for you.
+Until now, every check was done by a person. A pipeline lets the server do it. `aminah` writes the work down once, in a file named `.gitlab-ci.yml` at the top of the project, and GitLab runs it on every push. The jobs run on this VM's own runner, `runner-lab-1`. The trainer created and registered it when building the lab VM, so Day 2 pipelines work straight away. On Day 3 (Topic 2) `aminah` creates a second runner herself.
 
 The file you paste in 2.2 has five jobs:
 
