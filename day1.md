@@ -188,7 +188,7 @@ You now see a prompt like `latihan@gitlab-lab:~$`. Every `bash` command in this 
 
    ![Admin area dashboard with the Components box](img/day1/01-05-admin-dashboard-version.png)
 
-> **Recap:** `19.4.11` is deliberately not the newest GitLab. On Day 3 you plan how to upgrade it.
+> **Recap:** `19.4.11` is deliberately not the newest GitLab. Everyone stays on this version for the whole course, so the steps and pictures match.
 
 **Checkpoint ✅** You are signed in to GitLab as `root`, you have an SSH prompt on `gitlab-lab`, and both show version 19.4.11.
 
@@ -221,7 +221,7 @@ The course flow, using one application, `sistem-aduan` (a complaint portal for a
 
 **Day 1:** users and permissions → branch → merge request → review → merge → tag `v1.0.0`, hotfix `v1.0.1`
 **Day 2:** pipeline → staging → production → release → rollback → database → backup → restore
-**Day 3:** upgrade planning → runners → routine checks → troubleshooting → final release and disaster recovery
+**Day 3:** everyday Git with VS Code and Fork → runners → routine checks → troubleshooting → final release and disaster recovery
 
 **Checkpoint ✅** You can say who in your own team would play `aminah`, `farid` and `kumar`.
 
@@ -471,7 +471,7 @@ Anyone who can open the sign-in page can create an account until you turn this o
 
    ![System information page](img/day1/05-06-system-information.png)
 
-2. In the left sidebar, select **Monitoring** > **Background migrations**. It lists database jobs that run after an upgrade. You use this page again on Day 3.
+2. In the left sidebar, select **Monitoring** > **Background migrations**. It lists database jobs that run after an upgrade.
 
 **Try it**
 1. Sign out (your avatar in the upper-right corner > **Sign out**). The sign-in page no longer has a `Register now` link.

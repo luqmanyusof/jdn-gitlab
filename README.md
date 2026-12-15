@@ -10,7 +10,7 @@ You run your own GitLab server in a VirtualBox VM on your laptop. You set it up 
 
 - **[Day 1 — Administration & Release Workflow Basics](day1.md)**: install the lab VM, look inside the server, users and permissions, the first two releases through merge requests and tags.
 - **[Day 2 — CI/CD Releases, then Maintenance Begins](day2.md)**: branches and merge conflicts, a CI/CD pipeline with staging and production, releases and rollback, GitLab's database, backup and restore.
-- **[Day 3 — Upgrade Planning, Runners and Recovery](day3.md)**: plan an upgrade, add a runner, routine checks, fix five real faults, and a final release that a disaster takes away.
+- **[Day 3 — Everyday Git, Runners and Recovery](day3.md)**: work from Windows with VS Code and Fork and fix four everyday Git problems, add a runner, routine checks, fix real faults, and a final release that a disaster takes away.
 
 **Before Day 1:** do the section "Before the course" in [Day 1](day1.md): install VirtualBox and import the lab VM. The download is large.
 

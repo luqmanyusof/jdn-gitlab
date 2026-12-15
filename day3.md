@@ -1,6 +1,6 @@
-# Day 3 — Upgrade Planning, Runners and Recovery
+# Day 3 — Everyday Git, Runners and Recovery
 
-> **Today you look after the server like its administrator:** you plan a GitLab upgrade, add a runner, build a routine check list, fix five real faults, and finish with a release that a disaster takes away, so you see what a backup can and cannot save.
+> **Morning as a developer, afternoon as the administrator:** you work on a new project from Windows with VS Code and Fork and fix four everyday Git problems. Then you add a runner, build a routine check list, fix real faults, and finish with a release that a disaster takes away, so you see what a backup can and cannot save.
 > **Carry-over from Day 2:** GitLab 19.4.11 is running; project `jdn/aplikasi/sistem-aduan` has its pipeline (`test`, `build`, `deploy_staging`, `deploy_production`, `release`), releases `v1.0.2` and `v1.1.0`; staging (port 8081) is on `1.1.0` and production (port 8082) on `1.0.2`.
 
 ## Before you start
@@ -12,15 +12,19 @@
 - [ ] The VM `gitlab-lab` is powered off in the VirtualBox Manager (you shut it down at the end of Day 2).
 - [ ] Your laptop is plugged in and will not sleep while the course runs.
 - [ ] A web browser, and PowerShell for the SSH (Secure Shell) sessions.
+- [ ] The installers for Git for Windows, Visual Studio Code and Fork, downloaded or on the trainer's USB drive. You install them in Topic 1.1.
 
 New words in today's notes:
 
 | Word | Meaning |
 |---|---|
-| Upgrade path | The versions you must install one after another to get from your version to the target. |
-| Required stop | A version on the upgrade path you cannot skip, because it runs database changes the next version needs. |
-| Background migration | Database work GitLab carries on with after an upgrade. It must finish before the next upgrade. |
-| Broadcast message | A banner GitLab shows to every user, for example to warn about maintenance. |
+| Clone | A full copy of a project, with its history, on your own computer. |
+| Commit | One saved step in the project's history, with a short message. It stays on your computer until you push. |
+| Push / Pull | Push sends your commits to the server. Pull brings the server's new commits to you. |
+| Fetch | Ask the server what is new, without changing your files. |
+| Rebase | Replay your commits on top of the newest version of a branch. |
+| Stash | A drawer for unfinished changes, so you can work on something else first. |
+| Git client | A program with buttons for Git. Today you use Fork. |
 | Runner token | The secret (`glrt-…`) a runner uses to prove to GitLab who it is. |
 | RPO | Recovery Point Objective: how much recent work you can afford to lose. It decides how often you back up. |
 
@@ -71,117 +75,454 @@ Lab sign-in details (they exist only inside the lab VM):
 
 ---
 
-## Topic 1 — Plan the upgrade
+## Topic 1 — Work like a developer: VS Code and Fork
 
-**Goal:** find out which version you run, which versions you must install to reach the target, and check the server is ready, so that an upgrade on your own server is safe.
+**Goal:** work on a project from Windows the way a developer does (clone, edit, commit, push, pull), and fix four everyday Git problems in a Git client.
 
-> **In class you plan the upgrade but do not run it.** On a laptop the first hop alone takes about an hour, and GitLab is down for part of it. 1.6 shows what the upgrade itself looks like.
+**Open:** GitLab as `root` in your normal window (from "Start the day"). The steps below tell you when to open the private window, Fork and VS Code.
 
-**Open:** GitLab as `root`; the SSH session as `latihan`.
+On Days 1 and 2 most changes were made in the browser. Developers rarely work like that. They keep a copy of the project on their own computer, change it there, and send the changes to the server:
 
-### 1.1 — Read the version you run now
-
-1. In the upper-right corner, select **Admin**.
-2. In the left sidebar, select **Instance overview** > **Dashboard**.
-3. Scroll down to the `Components` box. `GitLab version` shows `v19.4.11`.
-
-   ![Admin dashboard showing GitLab 19.4.11 in the Components box](img/day3/01-01-dashboard-version.png)
-4. In SSH, read the same version from the package:
-   ```bash
-   cat /opt/gitlab/embedded/service/gitlab-rails/VERSION
-   ```
-   ```text
-   19.4.11
-   ```
-
-### 1.2 — Find the upgrade path
-
-GitLab does not let you jump straight to any newer version. Some versions are required stops: each one changes the database in a way the next version expects. You must install every required stop on the way.
-
-| You run | Required stop | Later |
-|---|---|---|
-| `19.4.11` | `19.5.9` | `19.6.x`, and so on |
-
-You cannot go from 19.4 straight to 19.6: 19.5 is a required stop. The first hop is to `19.5.9`; every later hop is the same steps again, one stop at a time.
-
-You work this out with GitLab's Upgrade Path tool (search for "GitLab upgrade path"): choose your version and the target, and it lists every stop. Always use the newest patch of each stop (`19.5.9`, not `19.5.0`).
-
-> **Why PostgreSQL matters.** Every GitLab version works only with certain PostgreSQL versions. The GitLab package brings its own PostgreSQL (on this VM `17.12`, as you saw on Day 2), and the upgrade notes for each version say if it needs a newer one. On a server with its own separate database, check this first: an old PostgreSQL stops the upgrade.
-
-### 1.3 — Check the server is ready
-
-1. Disk space: each package needs room to unpack, so you want several GB free.
-   ```bash
-   df -h /
-   ```
-   ```text
-   Filesystem      Size  Used Avail Use% Mounted on
-   /dev/sda2        40G   16G   22G  43% /
-   ```
-2. Every service is running:
-   ```bash
-   sudo gitlab-ctl status
-   ```
-   Each line starts with `run:`.
-3. No background migrations are still running. In GitLab, in the left sidebar, select **Monitoring** > **Background migrations**.
-4. The **Queued** tab shows `0` and `No background migrations`. The other tabs, `Finalizing`, `Failed` and `Finished`, also show `0` here: nothing has run since this server was installed.
-
-   ![Background migrations page with nothing queued](img/day3/01-02-background-migrations.png)
-5. The same check in SSH, which the administrator runs again after an upgrade. It takes a few minutes:
-   ```bash
-   sudo gitlab-rake gitlab:background_migrations:status
-   ```
-   ```text
-   Database: main
-   ```
-   Each line under `Database: main` is one migration and its status. Here there are none yet. After an upgrade, every line must say `finished` before you go on.
-
-> **Never upgrade while background migrations are running.** The next version expects them to be finished. If you start too early, the upgrade stops with an error and the server is half upgraded.
-
-### 1.4 — Back up before an upgrade (concept)
-
-Straight before an upgrade, back up the data and the configuration, as you learnt on Day 2. Do not run them now: `latihan` takes today's backup in Topic 3.4.
-```bash
-sudo gitlab-backup create
-sudo gitlab-ctl backup-etc
+```text
+Windows laptop                                        VM gitlab-lab
+C:\latihan\direktori-farid   ── push ──►   ┌──────────────────────────────┐
+                             ◄── pull ──   │ GitLab                       │
+C:\latihan\direktori-siti    ── push ──►   │ jdn/aplikasi/                │
+                             ◄── pull ──   │   direktori-pegawai          │
+                                           └──────────────────────────────┘
 ```
-The backup name ends in `_19.4.11`. It can only be restored into 19.4.11, so it is your way back if the upgrade fails.
 
-### 1.5 — Warn the users
+Two developers, `farid` and `siti`, work on a small staff directory, `direktori-pegawai`. Your laptop plays both of them, with one folder each. `aminah` is the Maintainer: she creates the project and merges.
 
-1. In the left sidebar, select **Messages**.
-2. Select **Add new message**.
-3. In **Message**, type `GitLab upgrade today 10:30 to 11:30. GitLab will be unavailable during this time.`
-4. Leave `Type` as `Banner` and `Target broadcast message` as `Show to all users on all pages`.
-5. Look at `Starts at` and `Ends at`: both show the same date and time, now. A message that ends the moment it starts never shows. In the **Ends at** date, type tomorrow's date.
-6. Select **Add broadcast message**.
-7. GitLab shows `Security Notice`: broadcast messages can be read by anyone through the API, so never put secrets in them. Select **I understand and confirm**.
-8. The banner appears at the top of every page, for every user, and the list shows it as `Active`.
+| Program | What you use it for |
+|---|---|
+| **Visual Studio Code** | Edit the files. |
+| **Fork** | Every Git action: clone, commit, push, pull, and fixing problems. |
+| **GitLab** (browser) | Create the project, open merge requests (MRs) and merge. |
 
-   ![Broadcast message banner warning about the upgrade](img/day3/01-03-broadcast-message.png)
-9. Open a private window (in Chrome or Edge press **Ctrl+Shift+N**; in Firefox **Ctrl+Shift+P**) and go to `http://192.168.56.10`. In **Username or primary email**, type `aminah`; in **Password**, type `JDN@Lab26`; select **Sign in**. `aminah` sees the banner too. Keep this private window open: `aminah` works in it in Topics 2, 4 and 5.
-10. There is no upgrade today, so remove the message. Go back to the normal window, where `root` is still in the Admin area. In the left sidebar, select **Messages**. In the `Actions` column of the message, select **Delete** (the bin icon). GitLab asks `Do you really want to delete this broadcast message?`: select **Delete message**.
+> **Which folder am I in?** Before you edit or commit, look at the name: the Fork tab and the VS Code title bar both show `direktori-farid` or `direktori-siti`.
 
-### 1.6 — What the upgrade itself looks like (concept)
+### 1.1 — Install the three programs
 
-On your own server, after 1.1–1.5, the upgrade to the next stop is:
+1. Install **Git for Windows** (from `git-scm.com`, or the trainer's USB drive). Keep every option as it is.
+2. Install **Visual Studio Code** (from `code.visualstudio.com`, or the USB drive). Keep every option as it is.
+3. Install **Fork** (from `fork.dev`, or the USB drive).
+4. Open **Fork**. The first time, it shows `Welcome to Fork` and asks for `User Information`. Type your own name and email, keep the other fields as they are, and select the button that closes the window.
+5. Open a new **PowerShell** window (Start menu, type `PowerShell`, press **Enter**). Leave the SSH window as it is.
+6. The lab server uses plain `http://`, which Git for Windows refuses for GitLab. Allow it for this one address:
+   ```powershell
+   git config --global credential.http://192.168.56.10.provider generic
+   git config --global credential.http://192.168.56.10.allowUnsafeRemotes true
+   ```
+7. Check both settings:
+   ```powershell
+   git config --global --get-regexp 192.168.56.10
+   ```
+   ```text
+   credential.http://192.168.56.10.provider generic
+   credential.http://192.168.56.10.allowunsaferemotes true
+   ```
 
-| Step | Command or page | What you see |
+> **Never do this for a real server.** Over `http://` your password travels unencrypted. A real GitLab uses `https://`, and then you do not need step 6 at all.
+
+> **Fork is paid software** with a free evaluation. The evaluation is enough for this course; to keep using it at work, buy a licence.
+
+### 1.2 — `aminah` creates the project
+
+1. Open a private window: in Chrome or Edge press **Ctrl+Shift+N**; in Firefox press **Ctrl+Shift+P**. Go to `http://192.168.56.10`.
+2. In **Username or primary email**, type `aminah`. In **Password**, type `JDN@Lab26`. Select **Sign in**. Keep this private window open all day: `aminah` uses it in Topics 1, 2, 4 and 5.
+3. In the private window, go to `http://192.168.56.10/jdn/aplikasi`.
+4. Select **Create project**, then **Create blank project**.
+5. Fill in:
+
+   | Field | Value |
+   |---|---|
+   | **Project name** | `direktori-pegawai` |
+   | `Project URL` | `jdn/aplikasi` (already selected) |
+   | `Project slug` | `direktori-pegawai` (filled in for you) |
+   | **Visibility Level** | **Private** |
+
+6. Leave **Initialize repository with a README** ticked. This time the project must not be empty, so that there is a `main` branch to clone.
+
+   ![Create blank project form for direktori-pegawai with README ticked](img/day3/01-01-create-project.png)
+7. Select **Create project**. The project page opens with one file, `README.md`.
+
+`farid` and `siti` are Developers in the group `jdn` (Day 1), so they can already use this project. GitLab also protects `main` by itself: a Developer cannot push to it.
+
+### 1.3 — `farid` and `siti` clone the project
+
+To clone is to copy the whole project, with its history, from the server to your laptop.
+
+**`farid`**
+
+1. In **Fork**, select **File** > **Clone...**.
+2. Fill in:
+
+   | Field | Value |
+   |---|---|
+   | **Repository Url** | `http://farid@192.168.56.10/jdn/aplikasi/direktori-pegawai.git` |
+   | **Parent Folder** | `C:\latihan` |
+   | **Name** | `direktori-farid` |
+
+   ![Fork clone window filled in for farid](img/day3/01-02-fork-clone.png)
+3. Select **Clone**. Fork makes the folder `C:\latihan` by itself.
+4. A sign-in window opens. Sign in as `farid`, with the password `JDN@Lab26`.
+5. Fork opens a tab named `direktori-farid`. It shows one commit, `Initial commit`.
+
+**`siti`**
+
+6. Select **File** > **Clone...** again.
+7. Fill in:
+
+   | Field | Value |
+   |---|---|
+   | **Repository Url** | `http://siti@192.168.56.10/jdn/aplikasi/direktori-pegawai.git` |
+   | **Parent Folder** | `C:\latihan` |
+   | **Name** | `direktori-siti` |
+
+8. Select **Clone**. A new sign-in window opens. Sign in as `siti`, with the password `JDN@Lab26`.
+9. Fork opens a second tab, `direktori-siti`.
+
+> **Why `farid@` and `siti@` in the address?** Windows remembers one password for each name, so both can work from the same laptop. On your own laptop you are one person and leave it out.
+
+**Put the right name on the commits**
+
+10. In **PowerShell**, tell Git who works in each folder:
+    ```powershell
+    git -C C:\latihan\direktori-farid config user.name "Farid"
+    git -C C:\latihan\direktori-farid config user.email "farid@jdn.lab"
+    git -C C:\latihan\direktori-siti config user.name "Siti"
+    git -C C:\latihan\direktori-siti config user.email "siti@jdn.lab"
+    ```
+    These settings apply only inside those two folders. Your own name from 1.1 stays for everything else.
+
+**Open both folders in VS Code**
+
+11. Open **Visual Studio Code**. Select **File** > **Open Folder...**, choose `C:\latihan\direktori-farid`, and select **Select Folder**.
+12. VS Code asks `Do you trust the authors of the files in this folder?`. Select **Yes, I trust the authors**.
+13. Select **File** > **New Window**. In the new window, open `C:\latihan\direktori-siti` the same way.
+
+### 1.4 — A normal day: branch, commit, push, merge, pull
+
+`farid` writes the first version of the page.
+
+**Make a branch**
+
+1. In Fork, select the tab `direktori-farid`.
+2. In the toolbar, select **Branch**. The window `Create Branch` opens.
+3. In **Branch name**, type `feature/senarai-pegawai`. Tick **Check out after create**. Select **Create and Checkout**.
+
+   In the left sidebar, `Branches` now has a folder `feature` with `senarai-pegawai` in it. The tick next to a name marks the active branch.
+
+   > **The button says only Create?** Then **Check out after create** is not ticked. Tick it: without it you stay on `main`.
+
+**Write the files**
+
+4. In VS Code, go to the `direktori-farid` window. Select **File** > **New Text File**, then paste:
+   ```html
+   <!DOCTYPE html>
+   <html lang="ms">
+   <head>
+     <meta charset="utf-8">
+     <title>Direktori Pegawai</title>
+     <link rel="stylesheet" href="style.css">
+   </head>
+   <body>
+     <h1>Direktori Pegawai</h1>
+     <ul id="senarai"></ul>
+     <footer>Hubungi meja bantaun</footer>
+     <script src="app.js"></script>
+   </body>
+   </html>
+   ```
+5. Press **Ctrl+S**. In **File name**, type `index.html`. Check that the folder is `C:\latihan\direktori-farid`, and select **Save**.
+6. Select **File** > **New Text File** and paste:
+   ```css
+   body { font-family: sans-serif; margin: 40px; }
+   ```
+7. Press **Enter** at the end of the line, so that the file ends with an empty line. Press **Ctrl+S**, type `style.css`, and select **Save**.
+8. Select **File** > **New Text File** and paste:
+   ```javascript
+   const pegawai = [
+     { nama: "Aminah", jawatan: "Ketua Unit" },
+     { nama: "Farid", jawatan: "Pembangun Sistem" },
+     { nama: "Siti", jawatan: "Pembangun Sistem" },
+     { nama: "Kumar", jawatan: "Penguji Sistem" },
+   ];
+
+   const senarai = document.getElementById("senarai");
+   for (const p of pegawai) {
+     const li = document.createElement("li");
+     li.textContent = p.nama + " - " + p.jawatan;
+     senarai.appendChild(li);
+   }
+   ```
+9. Press **Ctrl+S**, type `app.js`, and select **Save**.
+10. In File Explorer, open `C:\latihan\direktori-farid` and double-click **index.html**. The browser shows `Direktori Pegawai` and four names.
+
+**Commit and push**
+
+11. In Fork, on the tab `direktori-farid`, select **Local Changes** in the left sidebar. The three new files are listed under `Unstaged`.
+12. Select all three files (select the first, hold **Shift**, select the last), then select **Stage**. They move to `Staged`: these files go into the next commit.
+13. In **Commit subject**, type `Add staff list page`.
+
+    ![Fork Local Changes with three staged files and a commit subject](img/day3/01-04-fork-commit.png)
+14. Select **Commit 3 Files**. The commit exists on the laptop only: GitLab does not know about it yet.
+
+    > **Yellow bar `Consider adding a .gitignore file to your repository`?** Ignore it, here and later. It is only a tip, and it disappears when you commit.
+15. In the toolbar, select **Push**. In the window, keep everything as it is and select **Push**. The branch is now on GitLab.
+
+**`aminah` merges**
+
+On a real team `farid` would open his own MR. Here `aminah` does it, so that nobody has to keep signing in and out.
+
+16. In the private window (`aminah`), go to `http://192.168.56.10/jdn/aplikasi/direktori-pegawai`.
+17. In the left sidebar, select **Code** > **Merge requests**, then **New merge request**.
+18. Under `Source branch`, select **Select source branch** and choose **feature/senarai-pegawai**. `Target branch` already shows `main`.
+
+    ![New merge request page with the source branch chosen](img/day3/01-05-new-merge-request.png)
+19. Select **Compare branches and continue**.
+20. Leave `Assignee` and `Reviewer` empty. Select **Create merge request**.
+21. Select **Merge**. Wait until the page shows `Merged`.
+
+    > **The button says Set to auto-merge, or Merge does nothing?** GitLab is still checking the new MR. Wait about 20 seconds, press **F5**, and select **Merge**.
+
+**Everybody pulls**
+
+`main` on the server has the new page. The two copies of `main` on the laptop do not, until each person pulls.
+
+22. In Fork, on the tab `direktori-farid`, double-click **main** under `Branches` in the left sidebar. `main` becomes the active branch.
+23. In the toolbar, select **Pull**. In the window, keep everything as it is and select **Pull**.
+24. Select the tab `direktori-siti`. `main` is already active. Select **Pull** in the toolbar, then **Pull** in the window.
+25. In VS Code, look at the `direktori-siti` window: `index.html`, `style.css` and `app.js` are there now.
+
+> **This is the whole daily loop:** pull `main` → new branch → edit → commit → push → MR → pull `main` again. The four problems below are what happens when something gets in the way.
+
+### 1.5 — Problem 1: the push is rejected
+
+`farid` and `siti` work on the same branch. `siti` pushes first, and `farid` does not know.
+
+**`farid` starts the branch**
+
+1. In Fork, select the tab `direktori-farid`. In the toolbar, select **Branch**. In **Branch name**, clear the box and type `feature/gaya`. Select **Create and Checkout**.
+
+   > **Why clear the box first?** Fork fills in the start of your last branch name, for example `feature/`. If you only add to it, you get `feature/feature/gaya`.
+
+2. In the VS Code window `direktori-farid`, open **style.css**. On line 2, add:
+   ```css
+   h1 { color: navy; }
+   ```
+3. Press **Enter** at the end of the line, then **Ctrl+S**.
+4. In Fork, select **Local Changes**. Select **style.css**, then **Stage**. In **Commit subject**, type `Colour the heading`. Select **Commit 1 File**.
+5. Select **Push** in the toolbar, then **Push** in the window.
+
+**`siti` joins the branch, and pushes**
+
+6. Select the tab `direktori-siti`. In the toolbar, select **Fetch**, then **Fetch** in the window. Fetch only asks the server what is new; it changes none of your files.
+7. In the left sidebar, open `Remotes` > `origin` > `feature` with the small arrows, and double-click **gaya**. The window `Track Remote Branch` opens. Keep the name `feature/gaya` and select **Track**.
+8. In the VS Code window `direktori-siti`, open **index.html**. Click at the end of line 9 (`<h1>Direktori Pegawai</h1>`), press **Enter**, and add:
+   ```html
+   <p>Unit Khidmat Digital</p>
+   ```
+9. Press **Ctrl+S**.
+10. In Fork, select **Local Changes**. Select **index.html**, then **Stage**. In **Commit subject**, type `Add unit name`. Select **Commit 1 File**.
+11. Select **Push** in the toolbar, then **Push** in the window. It works: the server had nothing that `siti` did not have.
+
+**`farid` pushes, and is rejected**
+
+12. In the VS Code window `direktori-farid`, in **style.css**, on line 3, add:
+    ```css
+    footer { color: gray; }
+    ```
+13. Press **Enter** at the end of the line, then **Ctrl+S**.
+14. In Fork, select the tab `direktori-farid`, then **Local Changes**. Select **style.css**, then **Stage**. In **Commit subject**, type `Colour the footer`. Select **Commit 1 File**.
+15. Select **Push** in the toolbar, then **Push** in the window. Fork shows the window `Git Error`. The important line is:
+    ```text
+    ! [rejected]        feature/gaya -> feature/gaya (fetch first)
+    ```
+
+    ![Fork showing the rejected push](img/day3/01-06-push-rejected.png)
+
+    The server has a commit that `farid` does not have. Git refuses, because his push would throw `siti`'s work away.
+
+    > **It says `(non-fast-forward)`?** Same problem, same fix: Fork had already fetched `siti`'s commit in the background.
+
+**The fix: pull with rebase, then push**
+
+16. Select **Close**. In the toolbar, select **Pull**.
+17. In the window, tick **Rebase instead of merge**, then select **Pull**.
+
+    ![Fork pull window with Rebase instead of merge ticked](img/day3/01-07-pull-rebase.png)
+18. Select **All Commits** in the left sidebar. `Add unit name` by `Siti` is there, and `Colour the footer` by `Farid` sits on top of it.
+19. Select **Push** in the toolbar, then **Push** in the window. This time it works.
+
+> **The tick stays.** Fork remembers **Rebase instead of merge** for the next pull. Leave it ticked; the pulls below work the same.
+
+> **Never use force push to get past a rejected push.** It makes the server look like your laptop, and the other person's commits disappear.
+
+**`aminah` merges, everybody pulls**
+
+20. In the private window, select **Code** > **Merge requests** > **New merge request**. Choose the source branch **feature/gaya**. Select **Compare branches and continue**, then **Create merge request**, then **Merge**. Wait for `Merged`.
+21. In Fork, on the tab `direktori-farid`, double-click **main**, then select **Pull** and **Pull**.
+22. On the tab `direktori-siti`, double-click **main**, then select **Pull** and **Pull**.
+
+### 1.6 — Problem 2: both changed the same line
+
+On Day 2 `aminah` resolved a conflict in the browser. Now `siti` resolves her own, on her laptop, before she pushes.
+
+**`farid` changes the heading, and his change is merged**
+
+1. In Fork, on the tab `direktori-farid`, select **Branch**. In **Branch name**, clear the box and type `change/tajuk-farid`. Select **Create and Checkout**.
+2. In the VS Code window `direktori-farid`, open **index.html**. Change line 9 to:
+   ```html
+     <h1>Direktori Pegawai Jabatan</h1>
+   ```
+3. Press **Ctrl+S**.
+4. In Fork, select **Local Changes**. Select **index.html**, then **Stage**. In **Commit subject**, type `Change heading to Jabatan`. Select **Commit 1 File**.
+5. Select **Push**, then **Push** in the window.
+6. In the private window (`aminah`), select **Code** > **Merge requests** > **New merge request**. Choose **change/tajuk-farid**. Select **Compare branches and continue**, then **Create merge request**, then **Merge**. Wait for `Merged`.
+
+**`siti` changes the same line**
+
+`siti` has not pulled, so her `main` still has the old heading.
+
+7. In Fork, on the tab `direktori-siti`, select **Branch**. In **Branch name**, clear the box and type `change/tajuk-siti`. Select **Create and Checkout**.
+8. In the VS Code window `direktori-siti`, open **index.html**. Change line 9 to:
+   ```html
+     <h1>Direktori Pegawai Digital</h1>
+   ```
+9. Press **Ctrl+S**.
+10. In Fork, select **Local Changes**. Select **index.html**, then **Stage**. In **Commit subject**, type `Change heading to Digital`. Select **Commit 1 File**. Do not push yet.
+
+**`siti` brings her branch up to date, and meets the conflict**
+
+11. Select **Fetch** in the toolbar, then **Fetch** in the window.
+12. In the left sidebar, under `Remotes` > `origin`, right-click **main** and select **Rebase 'change/tajuk-siti' on 'origin/main'...**. This puts `siti`'s commit on top of the newest `main`.
+13. The window warns `Rebase will cause conflicts`. That is expected: select **Rebase**.
+14. Fork stops halfway and opens the window `Merge Conflict`. Select **Close**.
+15. Make the Fork window full screen, so that the next part fits. Select **Local Changes**, then **index.html**. Fork shows two boxes, both ticked: `change/tajuk-siti` with the commit `Change heading to Digital`, and `origin/main` with `Change heading to Jabatan`.
+16. The team agrees on `Digital`. Remove the tick next to `origin/main`.
+
+    ![Fork merge conflict with only change/tajuk-siti ticked](img/day3/01-08-conflict.png)
+17. Select **Choose change/tajuk-siti**. **index.html** moves to `Staged`: the conflict is solved.
+18. Select **Continue Rebase**, at the bottom right.
+19. In VS Code, look at line 9 of **index.html** in the `direktori-siti` window: it says `Direktori Pegawai Digital`, and no line starts with `<<<<<<<`.
+
+> **Need a bit of both versions?** In step 16, keep both ticks and select **Merge**. Fork opens the two files side by side, with the result below. Choose the parts you want, then select **Resolve**.
+
+> **Lost in the middle of a rebase?** Select **Abort**, at the top right. Everything goes back to how it was before step 12, and you can start again.
+
+**Push and merge**
+
+20. Select **Push**, then **Push** in the window.
+21. In the private window, select **Code** > **Merge requests** > **New merge request**. Choose **change/tajuk-siti**. Select **Compare branches and continue**, then **Create merge request**, then **Merge**. GitLab reports no conflict: `siti` already solved it. Wait for `Merged`.
+22. In Fork, on the tab `direktori-farid`, double-click **main**, then select **Pull** and **Pull**.
+23. On the tab `direktori-siti`, double-click **main**, then select **Pull** and **Pull**.
+
+> **Fetch and rebase before you push.** Then the conflict is solved by the person who knows the change, not by whoever merges.
+
+### 1.7 — Problem 3: committed on the wrong branch
+
+`farid` forgets to make a branch and commits straight on `main`.
+
+1. In Fork, select the tab `direktori-farid`. `main` is the active branch. Do not make a new branch.
+2. In the VS Code window `direktori-farid`, open **index.html**. Change line 5 to:
+   ```html
+     <title>Direktori Pegawai JDN</title>
+   ```
+3. Press **Ctrl+S**.
+4. In Fork, select **Local Changes**. Select **index.html**, then **Stage**. In **Commit subject**, type `Change the page title`. Select **Commit 1 File**.
+5. Select **Push**, then **Push** in the window. GitLab refuses, and Fork shows `Git Error` with this line:
+   ```text
+   remote: GitLab: You are not allowed to push code to protected branches on this project.
+   ```
+
+   ![Fork showing that the push to main is refused](img/day3/01-09-push-protected.png)
+
+   The work is good; it is only in the wrong place. Pulling does not help here.
+
+**The fix: give the commit its own branch, then put `main` back**
+
+6. Select **Close**. Select **Branch** in the toolbar. In **Branch name**, clear the box and type `feature/tajuk-halaman`. Select **Create and Checkout**. The new branch starts at the commit `farid` just made, so the work is safe on it.
+7. Select **Push**, then **Push** in the window. The new branch is accepted.
+8. In the left sidebar, double-click **main**. This `main` still has the extra commit.
+9. Select **All Commits**. Find the commit labelled `origin/main`: that is what the server has. Right-click it and select **Reset 'main' to Here...**.
+10. In **Reset type**, choose **Hard**. Select **Reset**.
+
+    ![Fork reset window with Reset type Hard](img/day3/01-10-reset-main.png)
+11. `main` and `origin/main` are now on the same commit, and `Change the page title` is only on `feature/tajuk-halaman`.
+
+> **Hard reset throws work away.** It is safe here because the commit is already on another branch, and pushed. Always do step 6 before step 10.
+
+**Merge it the right way**
+
+12. In the private window, select **Code** > **Merge requests** > **New merge request**. Choose **feature/tajuk-halaman**. Select **Compare branches and continue**, then **Create merge request**, then **Merge**. Wait for `Merged`.
+13. In Fork, on the tab `direktori-farid`, select **Pull** and **Pull**. `main` now has the new title, through an MR.
+
+### 1.8 — Problem 4: an urgent fix in the middle of other work
+
+`siti` is halfway through adding phone extensions when a user reports a spelling mistake on the page: `bantaun` should be `bantuan`. It must be fixed now.
+
+**Half-finished work**
+
+1. In Fork, select the tab `direktori-siti`. `main` is the active branch. Select **Pull** and **Pull**.
+2. Select **Branch**. In **Branch name**, clear the box and type `feature/telefon`. Select **Create and Checkout**.
+3. In the VS Code window `direktori-siti`, open **app.js**. Change line 11 to:
+   ```javascript
+     li.textContent = p.nama + " - " + p.jawatan + " - " + p.telefon;
+   ```
+4. Press **Ctrl+S**.
+5. In File Explorer, open `C:\latihan\direktori-siti` and double-click **index.html**. Every name ends in `undefined`, because the numbers are not in the list yet. This is not ready to commit.
+
+**Put it aside with a stash**
+
+A stash is a drawer for unfinished work: your files go back to the last commit, and the changes wait in the drawer.
+
+6. In Fork, select **Stash** in the toolbar. In **Message**, type `telefon half done`. Select **Save Stash**.
+
+   ![Fork save stash window](img/day3/01-11-save-stash.png)
+7. Look at line 11 of **app.js** in VS Code: the old line is back. In Fork, the left sidebar lists `telefon half done` under `Stashes`.
+
+**The urgent fix**
+
+8. Double-click **main** in the left sidebar.
+9. Select **Branch**. In **Branch name**, clear the box and type `hotfix/ejaan`. Select **Create and Checkout**.
+10. In VS Code, open **index.html** in the `direktori-siti` window. On line 12, change `bantaun` to `bantuan`. Press **Ctrl+S**.
+11. In Fork, select **Local Changes**. Select **index.html**, then **Stage**. In **Commit subject**, type `Fix spelling in footer`. Select **Commit 1 File**.
+12. Select **Push**, then **Push** in the window.
+13. In the private window, select **Code** > **Merge requests** > **New merge request**. Choose **hotfix/ejaan**. Select **Compare branches and continue**, then **Create merge request**, then **Merge**. Wait for `Merged`. The fix is in, and nothing half-finished went with it.
+
+**Take the work out of the drawer**
+
+14. In Fork, on the tab `direktori-siti`, double-click **telefon** under `Branches` > `feature`.
+15. In the left sidebar, under `Stashes`, right-click `telefon half done` and select **Apply...**. Tick **Delete stash after applying** and select **Apply**.
+
+    ![Fork apply stash window](img/day3/01-12-apply-stash.png)
+16. In VS Code, line 11 of **app.js** has `p.telefon` again. Replace lines 2–5 with:
+    ```javascript
+      { nama: "Aminah", jawatan: "Ketua Unit", telefon: "samb. 101" },
+      { nama: "Farid", jawatan: "Pembangun Sistem", telefon: "samb. 102" },
+      { nama: "Siti", jawatan: "Pembangun Sistem", telefon: "samb. 103" },
+      { nama: "Kumar", jawatan: "Penguji Sistem", telefon: "samb. 104" },
+    ```
+17. Press **Ctrl+S**. Refresh **index.html** in the browser: every name has an extension.
+18. In Fork, select **Local Changes**. Select **app.js**, then **Stage**. In **Commit subject**, type `Show phone extensions`. Select **Commit 1 File**.
+19. Select **Push**, then **Push** in the window.
+20. In the private window, select **Code** > **Merge requests** > **New merge request**. Choose **feature/telefon**. Select **Compare branches and continue**, then **Create merge request**, then **Merge**. Wait for `Merged`.
+21. In Fork, on the tab `direktori-siti`, double-click **main**, then select **Pull** and **Pull**. Refresh **index.html** in the browser: the page has the extensions and the correct spelling `bantuan`.
+
+    ![The finished staff directory page](img/day3/01-13-finished-page.png)
+
+### 1.9 — Which fix for which problem
+
+| What you see | What happened | What you do |
 |---|---|---|
-| 1. Release the hold | `sudo apt-mark unhold gitlab-ce` | `Canceled hold on gitlab-ce.` |
-| 2. Install the package | `sudo apt-get install gitlab-ce=19.5.9-ce.0` (or `sudo dpkg -i <file>.deb` without internet) | The package first backs up the database and `/etc/gitlab` itself, then stops GitLab (`502` in the browser), changes the database, and ends with `Upgrade complete!` |
-| 3. Hold it again | `sudo apt-mark hold gitlab-ce` | — |
-| 4. Check the version | **Admin** > **Instance overview** > **Dashboard** | `GitLab version` shows the new version |
-| 5. Wait for background migrations | **Admin** > **Monitoring** > **Background migrations** | `Queued` is `0`, nothing under `Failed` |
-| 6. Check the work still runs | **Build** > **Pipelines** > **New pipeline** | `Passed` |
-| 7. Update the runners | the `gitlab-runner` package, same first two numbers as GitLab | **Admin** > **CI/CD** > **Runners** shows the new version |
-| 8. Back up again | `sudo gitlab-backup create` | a name ending in the new version |
+| `rejected … (fetch first)` | Somebody pushed to your branch before you. | **Pull** with **Rebase instead of merge**, then **Push**. |
+| A conflict during rebase | Two people changed the same line. | Choose a version, **Continue Rebase**, then **Push**. |
+| `not allowed to push code to protected branches` | You committed on `main`. | New branch, push it, then reset `main` to `origin/main`. |
+| Urgent work, but your files are half done | — | **Stash**, do the fix on its own branch, apply the stash. |
 
-> **Measured on the lab VM:** the hop 19.4.11 → 19.5.9 took about an hour, and GitLab was down (`502`) for the last 25–30 minutes. Plan a maintenance window longer than you think you need.
-
-> **Why back up again in step 8?** A backup restores only into the same version. After the upgrade, every older backup says `19.4.11` and is useless for a restore.
-
-**Checkpoint ✅** You can explain why the path goes `19.4.11` → `19.5.9`, nothing is queued under background migrations, `aminah` saw the banner, and you can list the upgrade steps in order.
+**Checkpoint ✅** In GitLab, **Code** > **Merge requests** > **Merged** in `direktori-pegawai` lists seven MRs, and the page on `siti`'s `main` shows four names with extensions and `Hubungi meja bantuan`.
 
 ---
 
@@ -189,7 +530,7 @@ On your own server, after 1.1–1.5, the upgrade to the next stop is:
 
 **Goal:** add a second runner to the project, register it on the server, and pause and resume it.
 
-**Open:** the private window where `aminah` is signed in (1.5 step 9; if you closed it, open a new private window and sign in as `aminah` with `JDN@Lab26`); the SSH session as `latihan`.
+**Open:** the private window where `aminah` is signed in (Topic 1.2; if you closed it, open a new private window and sign in as `aminah` with `JDN@Lab26`); the SSH session as `latihan`.
 
 ### 2.1 — Create a runner in GitLab
 
@@ -362,7 +703,6 @@ Job artifacts (the builds your pipelines keep) grow quietly. Check how long GitL
 | Database size | `gitlab-psql` size query | grows slowly, no jumps |
 | Health | `sudo gitlab-rake gitlab:check SANITIZE=true` | all `yes` / `OK` / `skipped` |
 | Runners | **Admin** > **CI/CD** > **Runners** | all online, versions match GitLab |
-| Background migrations | **Admin** > **Monitoring** > **Background migrations** | nothing failed |
 | Backup | `sudo ls -lh /var/opt/gitlab/backups/` | a new file this week, copied off the server |
 
 **Checkpoint ✅** `gitlab:check` passes, and a new backup ending in `_19.4.11` is in `/var/opt/gitlab/backups/`.
@@ -371,13 +711,13 @@ Job artifacts (the builds your pipelines keep) grow quietly. Check how long GitL
 
 ## Topic 4 — Troubleshooting
 
-**Goal:** use the checks from Topic 3 to find and fix five problems that really happen on GitLab servers.
+**Goal:** use the checks from Topic 3 to find and fix problems that really happen on GitLab servers: three together, and two more if there is time.
 
-**Waiting time:** about 15 minutes: the fault 4 script runs 5–10 minutes (read 4.5 while you wait), and GitLab needs 2–5 minutes to come back after fault 3.
+**Waiting time:** about 5 minutes: GitLab needs 2–5 minutes to come back after fault 3. The optional fault 4 adds 5–10 minutes.
 
 **Open:** the SSH session as `latihan`; GitLab as `root`, and as `aminah` in a private browser window.
 
-The trainer's script breaks one thing at a time. It tells you only that something is broken: you find out what. Work through each fault: symptom → look → fix → confirm.
+The trainer's script breaks one thing at a time. It tells you only that something is broken: you find out what. Work through each fault: symptom → look → fix → confirm. Faults 4 and 5 are optional: do them if you finish early, or on your own after the course.
 
 > **Stuck?** `sudo /opt/lab/fault.sh reset` puts all five faults right.
 
@@ -480,7 +820,7 @@ The trainer's script breaks one thing at a time. It tells you only that somethin
    ```
 5. Confirm: after 2–5 minutes the `502` page turns back into GitLab by itself.
 
-### 4.4 — Fault 4
+### 4.4 — Fault 4 (optional)
 
 1. In SSH:
    ```bash
@@ -498,7 +838,7 @@ The trainer's script breaks one thing at a time. It tells you only that somethin
 
 > **Why would a user be blocked?** Usually an administrator did it, for example when someone left the team. Find out why before you unblock. (Too many wrong passwords does not block a user: GitLab only locks the account for a few minutes.)
 
-### 4.5 — Fault 5
+### 4.5 — Fault 5 (optional)
 
 1. In SSH:
    ```bash
@@ -512,7 +852,7 @@ The trainer's script breaks one thing at a time. It tells you only that somethin
    Filesystem      Size  Used Avail Use% Mounted on
    /dev/sda2        40G   35G  2.1G  95% /
    ```
-   This morning it was about `44%`. A full disk stops the database, backups and uploads, so this is urgent even though nothing is broken yet.
+   In Topic 3.2 it was about `44%`. A full disk stops the database, backups and uploads, so this is urgent even though nothing is broken yet.
 3. Look: find the folder that grew, one level at a time. Start in GitLab's data folder; `sort -h` puts the biggest last:
    ```bash
    sudo du -sh /var/opt/gitlab/* | sort -h | tail -4
@@ -547,7 +887,7 @@ The trainer's script breaks one thing at a time. It tells you only that somethin
    > **On a real server, never delete what you do not understand.** Here the trainer told you the file is junk. On your own server, first find out what made the file (a forgotten export, a log that never rotates) and fix that, or it fills the disk again.
 5. Confirm: `df -h /` shows the free space back (about `44%`).
 
-**Checkpoint ✅** All five faults are fixed: the runner is running, production deploys work, GitLab loads, `farid` is active, and the disk has its free space back.
+**Checkpoint ✅** Faults 1–3 are fixed: the runner is running, production deploys work, and GitLab loads. If you did the optional ones, `farid` is active and the disk has its free space back.
 
 ---
 
@@ -685,8 +1025,6 @@ To finish, re-create the release: repeat 5.1 from step 1 to step 40. It goes fas
 |---|---|
 | Every day | Backup runs (cron), and the file is copied off the server. Services are up. |
 | Every week | The check list from Topic 3.5. |
-| Before an upgrade | Upgrade path, background migrations finished, disk space, backup + `backup-etc`, broadcast message, snapshot if it is a VM. |
-| After an upgrade | Version check, background migrations finished, a pipeline runs, runners updated, a **new** backup. |
 
 > **On a real server, also:** HTTPS with a real certificate, outgoing email (so users get notifications and password resets), backups stored on another machine, and monitoring that warns you before the disk fills.
 
@@ -694,14 +1032,15 @@ To finish, re-create the release: repeat 5.1 from step 1 to step 40. It goes fas
 
 ## End of Day 3 — what you should have
 
-- An upgrade plan for 19.4.11 → 19.5.9: the path, the checks, and the steps in order.
+- A second project, `direktori-pegawai`, cloned to Windows, with four everyday Git problems solved in Fork.
 - Two runners, `runner-lab-1` and `runner-lab-2`, both online.
-- A weekly check list, and five faults found and fixed.
+- A weekly check list, and at least three faults found and fixed.
 - `v1.2.0` released, lost in a disaster, and released again after a restore.
 
 **Security recap**
 - A runner token is a secret: treat it like a password.
-- Backups restore only into the same version: back up straight after every upgrade.
+- Backups restore only into the same GitLab version.
+- Never reset or force push over work that is not safe on another branch.
 - A backup that stays on the server is lost with the server.
 
 **End of the course: shut the VM down.** In your SSH session:

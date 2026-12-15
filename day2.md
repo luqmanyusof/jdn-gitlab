@@ -623,7 +623,7 @@ Type each query ending with a semicolon, then **Enter**.
 
 ### 5.3 — Are all database migrations applied?
 
-Every GitLab version changes the database a little; each change is a *migration*. Before an upgrade (Day 3), the administrator checks that all of them have run:
+Every GitLab version changes the database a little; each change is a *migration*. Before an upgrade, the administrator checks that all of them have run:
 
 ```bash
 sudo gitlab-rake db:migrate:status | tail -n 5
@@ -782,7 +782,7 @@ Restoring overwrites the current data with the backup. In this lab that is safe 
    > **`Internal API available: FAILED` or `Running? ... no`?** The check ran before GitLab had finished starting. Wait a minute and run it again.
 4. Sign in as `aminah`, open the project, and check that the merge requests, tags and releases from this morning are all there.
 
-> **Restore only into the same version.** This backup says `19.4.11`. You can restore it into a GitLab `19.4.11` only. After an upgrade, this backup is no longer usable — which is why you always take a fresh backup straight after upgrading (Day 3).
+> **Restore only into the same version.** This backup says `19.4.11`. You can restore it into a GitLab `19.4.11` only. After an upgrade, this backup is no longer usable — which is why you always take a fresh backup straight after upgrading.
 
 > **On a real server:** after restoring onto a *new* machine, you also put back `gitlab-secrets.json` and `gitlab.rb` from the config backup (Topic 6.2) **before** `reconfigure`. On this VM they never left, so you did not need to.
 
@@ -871,7 +871,7 @@ sudo poweroff
 ```
 Wait until the VirtualBox Manager shows `Powered Off`.
 
-**Tomorrow (Day 3):** you plan a GitLab upgrade, add a second runner, run routine health checks, fix planted faults, and recover from a disaster — discovering why the time of your last backup matters.
+**Tomorrow (Day 3):** you work from Windows with VS Code and Fork and fix everyday Git problems, add a second runner, run routine health checks, fix planted faults, and recover from a disaster — discovering why the time of your last backup matters.
 
 ---
 
